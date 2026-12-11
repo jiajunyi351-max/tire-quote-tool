@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fa">
+  <title>轮胎极速查价 · 批发报价</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212f;
+      --muted: #788493;
+      --line: #e8edf2;
+      --paper: #fff;
+      --wash: #f5f7fa;
+      --blue: #1769e0;
+      --blue-soft: #edf4ff;
+      --green: #178653;
+      --orange: #d97706;
+      --red: #d34444;
+      --shadow: 0 8px 26px rgba(29, 48, 71, .055);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      padding: 0 0 calc(104px + env(safe-area-inset-bottom));
+      background: var(--wash);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .top {
+      position: sticky;
+      z-index: 5;
+      top: 0;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 13px;
+      background: rgba(245, 247, 250, .96);
+      border-bottom: 1px solid rgba(226, 232, 239, .8);
+      backdrop-filter: blur(18px);
+    }
+    .top-inner, main { width: 100%; max-width: 1100px; margin: 0 auto; }
+    .brandline { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 750; letter-spacing: -.3px; }
+    .brand-icon {
+      display: grid; width: 30px; height: 30px; place-items: center; border-radius: 10px;
+      color: #fff; background: linear-gradient(145deg, #287ef4, #155ac3); font-size: 16px;
+      box-shadow: 0 4px 10px rgba(23, 105, 224, .2);
+    }
+    .top-actions { display: flex; align-items: center; gap: 7px; }
+    .live { color: var(--green); font-size: 12px; font-weight: 650; white-space: nowrap; }
+    .top-action {
+      min-height: 36px; padding: 0 11px; border: 1px solid #dfe7f1; border-radius: 11px;
+      color: #35506f; background: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .top-action.primary { border-color: var(--blue); color: #fff; background: var(--blue); }
+    .top-action.manage.active { border-color: #efcaca; color: #b83b3b; background: #fff2f2; }
+    .search-wrap { position: relative; }
+    .search-icon { position: absolute; top: 50%; left: 16px; transform: translateY(-50%); color: #8b97a5; font-size: 21px; pointer-events: none; }
+    #search {
+      width: 100%; height: 54px; padding: 0 44px 0 47px; border: 1px solid #e6ebf0; border-radius: 16px;
+      outline: none; background: var(--paper); box-shadow: 0 4px 16px rgba(37, 55, 75, .045);
+      color: var(--ink); font-size: 17px; font-weight: 600; transition: border-color .2s, box-shadow .2s;
+    }
+    #search:focus { border-color: #9dc2ff; box-shadow: 0 0 0 4px rgba(23, 105, 224, .09); }
+    #search::placeholder { color: #a4afbb; font-weight: 450; }
+    .clear-search {
+      position: absolute; top: 50%; right: 12px; width: 32px; height: 32px; transform: translateY(-50%);
+      border: 0; border-radius: 50%; color: #758192; background: #f2f4f7; font-size: 18px; cursor: pointer;
+    }
+    .filter-area { display: grid; gap: 8px; margin-top: 11px; }
+    .filter-row { display: flex; align-items: center; gap: 7px; overflow-x: auto; scrollbar-width: none; }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-label { flex: 0 0 42px; color: #84909e; font-size: 12px; }
+    .brand-filter-row { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 7px; }
+    #brand-search {
+      width: 100%; height: 36px; padding: 0 11px; border: 1px solid #e6ebf0; border-radius: 10px;
+      outline: none; color: #566273; background: #fff; font-size: 13px;
+    }
+    #brand-search:focus { border-color: #9dc2ff; box-shadow: 0 0 0 3px rgba(23, 105, 224, .08); }
+    .chip {
+      flex: 0 0 auto; min-height: 31px; padding: 0 11px; border: 1px solid #e6ebf0; border-radius: 10px;
+      color: #566273; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; transition: .18s ease;
+    }
+    .chip.active { border-color: #b6d2ff; color: var(--blue); background: var(--blue-soft); }
+    .price-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: min(100% - 32px, 1068px); margin: 15px auto 13px;
+    }
+    .result-count { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .price-toggle { display: flex; padding: 3px; border: 1px solid #e8edf2; border-radius: 11px; background: #eaedf1; }
+    .price-option {
+      min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; color: #6f7a88;
+      background: transparent; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: .2s;
+    }
+    .price-option.active { color: var(--ink); background: #fff; box-shadow: 0 2px 6px rgba(26, 43, 62, .09); }
+    main { padding: 0 16px; }
+    .cards { display: grid; gap: 11px; }
+    .tire-card {
+      min-width: 0; padding: 15px; border: 1px solid rgba(230, 235, 240, .9); border-radius: 17px;
+      background: var(--paper); box-shadow: var(--shadow); animation: rise .3s ease both;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .card-main { display: flex; justify-content: space-between; gap: 10px; min-width: 0; }
+    .card-copy { min-width: 0; }
+    .spec { margin: 0 0 6px; font-size: 23px; line-height: 1.15; font-weight: 800; letter-spacing: -.55px; white-space: nowrap; }
+    .tire-name { color: #4e5a69; font-size: 14px; font-weight: 650; }
+    .tread { margin-top: 4px; color: #8792a0; font-size: 12px; }
+    .card-price-actions { display: flex; align-items: flex-start; gap: 8px; flex: 0 0 auto; }
+    .price-box { min-width: 90px; text-align: right; }
+    .price { color: var(--blue); font-size: 22px; font-weight: 800; letter-spacing: -.5px; white-space: nowrap; }
+    .price-label { margin-top: 3px; color: #8792a0; font-size: 11px; }
+    .was-price { margin-top: 2px; color: #a1aab5; font-size: 11px; text-decoration: line-through; }
+    .delete-card-btn {
+      display: none; min-height: 34px; padding: 0 9px; border: 1px solid #edcaca; border-radius: 9px;
+      color: #c33c3c; background: #fff4f4; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .is-managing .delete-card-btn { display: block; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; padding-top: 11px; border-top: 1px solid #f0f2f5; }
+    .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; color: #7d8997; font-size: 11px; }
+    .stock { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; white-space: nowrap; }
+    .stock::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+    .stock.good { color: var(--green); }
+    .stock.low { color: var(--orange); }
+    .stock.out { color: var(--red); }
+    .qty { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .qty-btn {
+      width: 40px; height: 40px; padding: 0; border: 1px solid #e4e9ef; border-radius: 11px;
+      color: #536173; background: #fff; font-size: 22px; line-height: 1; cursor: pointer; touch-action: manipulation;
+      transition: transform .12s, background .15s, border-color .15s;
+    }
+    .qty-btn:active { transform: scale(.92); background: #f1f5fb; }
+    .qty-value { min-width: 18px; text-align: center; font-size: 15px; font-weight: 750; }
+    .qty-value.selected { color: var(--blue); }
+    .substitute {
+      margin-top: 10px; padding: 12px; border: 1px solid #f4dfb8; border-radius: 13px;
+      color: #76521a; background: #fffaf0; font-size: 12px; line-height: 1.55;
+    }
+    .substitute strong { display: block; margin-bottom: 7px; font-size: 13px; }
+    .sub-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sub-chip { padding: 5px 9px; border: 1px solid #f0d7a8; border-radius: 8px; color: #85590e; background: #fff; font-size: 12px; font-weight: 650; }
+    .empty { padding: 42px 18px; border: 1px dashed #dce3ea; border-radius: 17px; color: #7c8795; background: #fff; text-align: center; line-height: 1.7; }
+    .empty-icon { margin-bottom: 7px; font-size: 27px; }
+    .manager-count { color: #8792a0; font-size: 12px; font-weight: 500; }
+    .manager-body { display: grid; gap: 14px; overflow: auto; padding: 0 18px 16px; }
+    .manager-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 13px 0; }
+    .manager-field { display: grid; gap: 5px; min-width: 0; color: #687585; font-size: 11px; }
+    .manager-field input, .manager-field select {
+      width: 100%; min-width: 0; height: 38px; padding: 0 9px; border: 1px solid #e2e8ef; border-radius: 9px;
+      outline: none; color: var(--ink); background: #fff; font-size: 13px;
+    }
+    .manager-field input:focus, .manager-field select:focus { border-color: #9dc2ff; }
+    .manager-submit { grid-column: 1 / -1; min-height: 42px; border: 0; border-radius: 11px; color: #fff; background: var(--blue); font-weight: 700; cursor: pointer; }
+    .manager-tabs { display: flex; gap: 8px; padding: 0 18px 12px; border-bottom: 1px solid #e9edf2; }
+    .manager-tab { min-height: 37px; padding: 0 13px; border: 1px solid #e1e7ee; border-radius: 10px; color: #687585; background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .manager-tab.active { border-color: #b6d2ff; color: var(--blue); background: var(--blue-soft); }
+    .manager-pane[hidden] { display: none; }
+    .batch-help { margin: 12px 0 8px; color: #788493; font-size: 12px; line-height: 1.65; }
+    #batch-input { display: block; width: 100%; min-height: 190px; resize: vertical; padding: 12px; border: 1px solid #e2e8ef; border-radius: 12px; outline: none; color: var(--ink); background: #fff; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    #batch-input:focus { border-color: #9dc2ff; }
+    #batch-errors { margin-top: 9px; color: #a64040; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .manager-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 18px; border-top: 1px solid #e9edf2; }
+    .restore-btn { min-height: 38px; padding: 0 11px; border: 1px solid #edcaca; border-radius: 10px; color: #b83b3b; background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .brand-group { display: grid; gap: 8px; }
+    .brand-group-title { display: flex; align-items: baseline; justify-content: space-between; margin: 5px 2px 0; color: #566273; font-size: 14px; font-weight: 750; }
+    .brand-group-title small { color: #929daa; font-size: 11px; font-weight: 500; }
+    .brand-group-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 13px; }
+    .bottom-bar {
+      position: fixed; z-index: 6; right: 0; bottom: 0; left: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(228, 233, 239, .95); background: rgba(255,255,255,.96); backdrop-filter: blur(16px);
+    }
+    .bottom-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(100%, 1068px); margin: 0 auto; }
+    .total-count { color: #6c7887; font-size: 12px; }
+    .total-amount { margin-top: 2px; font-size: 22px; font-weight: 800; letter-spacing: -.5px; }
+    .total-amount small { margin-right: 2px; font-size: 12px; }
+    .make-quote {
+      min-height: 48px; padding: 0 18px; border: 0; border-radius: 14px; color: #fff;
+      background: linear-gradient(110deg, #2479ed, #145ccc); box-shadow: 0 6px 15px rgba(23, 105, 224, .22);
+      font-size: 14px; font-weight: 750; cursor: pointer; transition: transform .15s, opacity .15s;
+    }
+    .make-quote:active { transform: scale(.97); }
+    .make-quote:disabled { opacity: .48; box-shadow: none; }
+    .modal {
+      position: fixed; z-index: 10; inset: 0; display: none; align-items: flex-end; justify-content: center;
+      padding: 18px 12px calc(12px + env(safe-area-inset-bottom)); background: rgba(18, 27, 38, .52);
+      backdrop-filter: blur(5px);
+    }
+    .modal.open { display: flex; animation: fade .2s ease; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .modal-panel {
+      display: flex; flex-direction: column; width: min(100%, 500px); max-height: 94dvh;
+      border-radius: 22px 22px 15px 15px; background: #f5f7fa; overflow: hidden;
+      animation: lift .25s ease;
+    }
+    @keyframes lift { from { transform: translateY(22px); } to { transform: translateY(0); } }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 17px 11px; }
+    .modal-title { font-size: 16px; font-weight: 750; }
+    .close-modal { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #e9edf2; color: #6d7885; font-size: 21px; cursor: pointer; }
+    .modal-hint { padding: 0 17px 11px; color: #788493; font-size: 12px; }
+    .quote-scroll { overflow: auto; padding: 0 12px; }
+    #quote-image { display: block; width: 100%; height: auto; margin: 0 auto; border: 1px solid #e1e5e9; background: white; }
+    .quote-actions { display: flex; gap: 9px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
+    .quote-actions button { min-height: 46px; flex: 1; border: 1px solid #dfe5ec; border-radius: 13px; background: #fff; font-weight: 700; cursor: pointer; }
+    .quote-actions .save-btn { border-color: var(--blue); color: #fff; background: var(--blue); }
+    #model-modal.modal { align-items: center; }
+    .model-modal-panel { width: min(100%, 680px); max-height: min(94dvh, 820px); border-radius: 20px; }
+    .manager-title-side { display: flex; align-items: center; gap: 10px; }
+    .manager-scroll { flex: 1; overflow: auto; min-height: 0; }
+    .toast {
+      position: fixed; z-index: 20; right: 16px; bottom: calc(94px + env(safe-area-inset-bottom)); left: 16px;
+      width: fit-content; max-width: calc(100% - 32px); margin: auto; padding: 10px 15px;
+      border-radius: 12px; color: #fff; background: rgba(25, 34, 45, .9); font-size: 13px;
+      opacity: 0; pointer-events: none; transform: translateY(8px); transition: .2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (min-width: 600px) {
+      .top { padding-right: 24px; padding-left: 24px; }
+      .price-bar { margin-top: 19px; }
+      .manager-form { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .tire-card { min-width: 0; }
+      .card-main { gap: 5px; }
+      .spec { font-size: 21px; }
+      .price { font-size: 20px; }
+      .card-bottom { align-items: flex-end; }
+      .modal { align-items: center; }
+      .modal-panel { border-radius: 20px; }
+    }
+    @media (max-width: 390px) {
+      .top-action { min-height: 34px; padding: 0 8px; font-size: 11px; }
+      .brand { font-size: 14px; }
+      .brandline { flex-wrap: wrap; }
+      .top-actions { margin-left: auto; }
+      .live { display: none; }
+    }
+    @media (max-width: 360px) {
+      .card-price-actions { gap: 4px; }
+      .price-box { min-width: 80px; }
+      .delete-card-btn { padding: 0 6px; font-size: 11px; }
+      .spec { font-size: 20px; }
+      .price { font-size: 19px; }
+      .price-label { font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brandline">
+        <div class="brand"><span class="brand-icon" aria-hidden="true">◉</span><span>轮胎极速查价</span></div>
+        <div class="top-actions">
+          <span class="live">● 报价实时可查</span>
+          <button class="top-action primary" id="open-model-modal" type="button">＋ 新增型号</button>
+          <button class="top-action manage" id="toggle-manage-mode" type="button" aria-pressed="false">管理模式（删改）</button>
+        </div>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="search" type="search" inputmode="numeric" autocomplete="off" placeholder="输入规格，如 2055516" aria-label="搜索轮胎规格、品牌或花纹">
+        <button id="clear-search" class="clear-search" type="button" aria-label="清空搜索" hidden>×</button>
+      </div>
+      <div class="filter-area" aria-label="按规格筛选">
+        <div class="brand-filter-row">
+          <label class="filter-label" for="brand-search">品牌</label>
+          <input id="brand-search" type="search" list="brand-options" autocomplete="off" placeholder="搜索或选择品牌">
+          <datalist id="brand-options"></datalist>
+        </div>
+        <div class="filter-row" id="width-filters"><span class="filter-label">胎宽</span></div>
+        <div class="filter-row" id="ratio-filters"><span class="filter-label">扁平比</span></div>
+        <div class="filter-row" id="rim-filters"><span class="filter-label">轮毂</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="price-bar">
+    <span class="result-count" id="result-count" aria-live="polite"></span>
+    <div class="price-toggle" role="group" aria-label="报价价格类型">
+      <button type="button" class="price-option active" data-price="wholesale">老客户批发价</button>
+      <button type="button" class="price-option" data-price="clearance">清仓特价</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="cards" id="cards"></div>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <div>
+        <div class="total-count" id="total-count">已选 0 条</div>
+        <div class="total-amount"><small>¥</small><span id="total-amount">0</span></div>
+      </div>
+      <button class="make-quote" id="make-quote" type="button" disabled>生成报价单图片</button>
+    </div>
+  </footer>
+
+  <div class="modal" id="quote-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title" id="modal-title">报价单预览</div>
+        <button class="close-modal" id="close-modal" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-hint">长按下方图片保存到手机，再发送给客户</div>
+      <div class="quote-scroll"><img id="quote-image" alt="轮胎批发报价单图片"></div>
+      <div class="quote-actions">
+        <button type="button" id="copy-quote">返回修改</button>
+        <button type="button" class="save-btn" id="save-quote">保存报价单图片</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="model-modal" role="dialog" aria-modal="true" aria-labelledby="model-modal-title">
+    <div class="modal-panel model-modal-panel">
+      <div class="modal-head">
+        <div class="manager-title-side">
+          <div class="modal-title" id="model-modal-title">型号管理</div>
+          <span class="manager-count" id="manager-count"></span>
+        </div>
+        <button class="close-modal" id="close-model-modal" type="button" aria-label="关闭型号管理">×</button>
+      </div>
+      <div class="manager-tabs" role="tablist" aria-label="型号管理方式">
+        <button class="manager-tab active" id="single-tab" type="button" role="tab" aria-selected="true" aria-controls="single-pane">单条添加</button>
+        <button class="manager-tab" id="batch-tab" type="button" role="tab" aria-selected="false" aria-controls="batch-pane">批量粘贴导入</button>
+      </div>
+      <div class="manager-body manager-scroll">
+        <section class="manager-pane" id="single-pane" role="tabpanel" aria-labelledby="single-tab">
+          <form class="manager-form" id="tire-form">
+            <label class="manager-field">品牌<input name="brand" required maxlength="40" list="brand-options" placeholder="选择或输入新品牌"></label>
+            <label class="manager-field">规格<input name="spec" required inputmode="numeric" placeholder="如 205/55R16" autocomplete="off"></label>
+            <label class="manager-field">花纹<input name="tread" required maxlength="60" placeholder="如：浩悦 4"></label>
+            <label class="manager-field">批发价（元）<input name="wholesale" required type="number" min="0" step="1" inputmode="decimal" placeholder="520"></label>
+            <label class="manager-field">清仓价（元）<input name="clearance" required type="number" min="0" step="1" inputmode="decimal" placeholder="468"></label>
+            <label class="manager-field">库存条数<input name="stock" required type="number" min="0" step="1" inputmode="numeric" value="10"></label>
+            <label class="manager-field">库存状态
+              <select name="stockStatus"><option>现货</option><option>紧张</option><option>无货</option></select>
+            </label>
+            <label class="manager-field">DOT 年份<input name="dot" required type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="2025"></label>
+            <button class="manager-submit" type="submit">保存并添加型号</button>
+          </form>
+        </section>
+        <section class="manager-pane" id="batch-pane" role="tabpanel" aria-labelledby="batch-tab" hidden>
+          <p class="batch-help">每行一条，格式：品牌 规格 花纹 批发价 清仓价 库存状态 DOT年份。花纹可包含空格；支持 `205/55R16` 或 `205 55 16` 规格写法。</p>
+          <textarea id="batch-input" spellcheck="false" placeholder="米其林 205/55R16 浩悦4 520 480 现货 2025"></textarea>
+          <button class="manager-submit" id="batch-import" type="button">解析并导入</button>
+          <div id="batch-errors" role="status" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="manager-footer">
+        <span class="manager-count">修改将自动保存在本机</span>
+        <button class="restore-btn" id="restore-data" type="button">恢复初始示例数据</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =====================================================================
+    // ★★★ 自家价目表请直接替换下面的 TIRE_DATA 数组 ★★★
+    // 字段说明：spec=规格，brand=品牌，tread=花纹，wholesale=批发价，
+    // clearance=清仓价，stock=库存条数，dot=DOT年份（两位数）。
+    // stockStatus 支持 "现货" / "紧张" / "无货"；库存数量为 0 时自动视为无货。
+    // =====================================================================
+    const TIRE_DATA = [
+      { spec: "205/55R16", brand: "米其林", tread: "浩悦 4", wholesale: 520, clearance: 468, stock: 32, stockStatus: "现货", dot: "25" },
+      { spec: "205/55R16", brand: "普利司通", tread: "泰然者 T005", wholesale: 455, clearance: 399, stock: 4, stockStatus: "紧张", dot: "25" },
+      { spec: "215/50R16", brand: "固特异", tread: "御乘 III", wholesale: 438, clearance: 382, stock: 16, stockStatus: "现货", dot: "25" },
+      { spec: "195/65R15", brand: "韩泰", tread: "K435", wholesale: 315, clearance: 278, stock: 28, stockStatus: "现货", dot: "25" },
+      { spec: "195/65R15", brand: "邓禄普", tread: "SP TOURING R1", wholesale: 348, clearance: 299, stock: 0, stockStatus: "无货", dot: "24" },
+      { spec: "225/45R17", brand: "米其林", tread: "浩悦 4", wholesale: 685, clearance: 619, stock: 11, stockStatus: "现货", dot: "25" },
+      { spec: "225/45R17", brand: "玲珑", tread: "GREEN-MAX", wholesale: 298, clearance: 249, stock: 3, stockStatus: "紧张", dot: "25" },
+      { spec: "225/60R18", brand: "普利司通", tread: "动力侠 H/P SPORT", wholesale: 735, clearance: 668, stock: 7, stockStatus: "紧张", dot: "25" },
+      { spec: "235/55R19", brand: "马牌", tread: "UC6 SUV", wholesale: 895, clearance: 798, stock: 14, stockStatus: "现货", dot: "25" },
+      { spec: "185/60R15", brand: "佳通", tread: "Comfort 228", wholesale: 258, clearance: 219, stock: 21, stockStatus: "现货", dot: "25" },
+      { spec: "205/60R16", brand: "朝阳", tread: "RP76", wholesale: 305, clearance: 259, stock: 2, stockStatus: "紧张", dot: "24" },
+      { spec: "215/55R17", brand: "固特异", tread: "御乘 III", wholesale: 598, clearance: 529, stock: 18, stockStatus: "现货", dot: "25" },
+      { spec: "245/45R18", brand: "倍耐力", tread: "P ZERO", wholesale: 925, clearance: 829, stock: 6, stockStatus: "紧张", dot: "25" },
+      { spec: "175/70R14", brand: "玲珑", tread: "GREEN-MAX", wholesale: 198, clearance: 169, stock: 25, stockStatus: "现货", dot: "25" },
+      { spec: "225/55R18", brand: "玛吉斯", tread: "MA-656", wholesale: 488, clearance: 429, stock: 0, stockStatus: "无货", dot: "24" }
+    ];
+
+    const STORAGE_KEY = "tire-price-data-v1";
+    let tires = [];
+    const state = { query: "", brandQuery: "", width: "", ratio: "", rim: "", priceMode: "wholesale", manageMode: false, quantities: new Map() };
+    const cardsEl = document.getElementById("cards");
+    const searchEl = document.getElementById("search");
+    const clearSearch = document.getElementById("clear-search");
+    const money = value => new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 0 }).format(value);
+    const digits = spec => spec.replace(/\D/g, "");
+    const normalizeSpec = value => {
+      const match = String(value ?? "").match(/^\s*(\d{3})\s*\/?\s*(\d{2})\s*R?\s*(\d{2})\s*$/i);
+      return match ? `${match[1]}/${match[2]}R${match[3]}` : "";
+    };
+    const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    const createId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+    function normalizeTire(record) {
+      const spec = normalizeSpec(record?.spec);
+      const brand = String(record?.brand ?? "").trim();
+      const tread = String(record?.tread ?? "").trim();
+      const wholesale = Number(record?.wholesale);
+      const clearance = Number(record?.clearance);
+      let stock = Number(record?.stock);
+      const stockStatus = String(record?.stockStatus ?? "");
+      const year = Number(record?.dot);
+      if (!spec) throw new Error("规格格式不正确，请输入如 205/55R16");
+      if (!brand || !tread) throw new Error("请填写品牌和花纹");
+      if (!Number.isFinite(wholesale) || wholesale < 0 || !Number.isFinite(clearance) || clearance < 0) throw new Error("批发价和清仓价必须是有效的非负数字");
+      if (!Number.isInteger(stock) || stock < 0) throw new Error("库存条数必须是非负整数");
+      if (!["现货", "紧张", "无货"].includes(stockStatus)) throw new Error("请选择有效的库存状态");
+      if (!Number.isInteger(year) || year < 0 || year > 9999) throw new Error("DOT 年份必须是有效年份");
+      if (stockStatus === "无货") stock = 0;
+      return {
+        id: String(record.id || createId()), spec, brand, tread, wholesale, clearance, stock,
+        stockStatus, dot: String(year % 100).padStart(2, "0")
+      };
+    }
+    function sameTire(a, b) {
+      return a.spec === b.spec
+        && a.brand.toLocaleLowerCase() === b.brand.toLocaleLowerCase()
+        && a.tread.toLocaleLowerCase() === b.tread.toLocaleLowerCase()
+        && a.wholesale === b.wholesale
+        && a.clearance === b.clearance
+        && a.stock === b.stock
+        && a.stockStatus === b.stockStatus
+        && a.dot === b.dot;
+    }
+    function normalizeCollection(records) {
+      const result = [];
+      records.forEach(record => {
+        let tire = normalizeTire(record);
+        if (result.some(existing => sameTire(existing, tire))) return;
+        if (result.some(existing => existing.id === tire.id)) tire = { ...tire, id: createId() };
+        result.push(tire);
+      });
+      return result;
+    }
+    const parsedSpec = spec => {
+      const match = spec.match(/^(\d{3})\/(\d{2})R(\d{2})$/i);
+      return match ? { width: Number(match[1]), ratio: Number(match[2]), rim: Number(match[3]) } : null;
+    };
+    const stockState = tire => {
+      if (Number(tire.stock) <= 0 || tire.stockStatus === "无货") return "out";
+      if (tire.stockStatus === "紧张" || Number(tire.stock) <= 5) return "low";
+      return "good";
+    };
+    const statusText = status => ({ good: "现货", low: "库存紧张", out: "暂时无货" })[status];
+    const unitPrice = tire => Number(tire[state.priceMode]);
+
+    function renderFilters() {
+      const groups = [
+        ["width-filters", "width", [...new Set(tires.map(t => parsedSpec(t.spec)?.width).filter(Boolean))].sort((a, b) => a - b).map(String)],
+        ["ratio-filters", "ratio", [...new Set(tires.map(t => parsedSpec(t.spec)?.ratio).filter(Boolean))].sort((a, b) => a - b).map(String)],
+        ["rim-filters", "rim", [...new Set(tires.map(t => parsedSpec(t.spec)?.rim).filter(Boolean))].sort((a, b) => a - b).map(String)]
+      ];
+      groups.forEach(([id, key, values]) => {
+        const row = document.getElementById(id);
+        const label = row.firstElementChild;
+        row.replaceChildren(label);
+        const all = document.createElement("button");
+        all.type = "button";
+        all.className = `chip${state[key] ? "" : " active"}`;
+        all.textContent = "全部";
+        all.dataset.filterKey = key;
+        all.dataset.filterValue = "";
+        row.append(all);
+        values.forEach(value => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `chip${state[key] === value ? " active" : ""}`;
+          button.textContent = key === "rim" ? `${value}″` : value;
+          button.dataset.filterKey = key;
+          button.dataset.filterValue = value;
+          row.append(button);
+        });
+      });
+    }
+
+    function compatibleTires(source) {
+      const size = parsedSpec(source.spec);
+      if (!size) return [];
+      const outerDiameter = item => {
+        const s = parsedSpec(item.spec);
+        return s ? s.rim * 25.4 + 2 * s.width * s.ratio / 100 : 0;
+      };
+      const sourceDiameter = outerDiameter(source);
+      const seen = new Set([source.spec]);
+      return tires.filter(item => {
+        if (seen.has(item.spec) || stockState(item) === "out") return false;
+        seen.add(item.spec);
+        const difference = Math.abs(outerDiameter(item) - sourceDiameter) / sourceDiameter;
+        return difference <= .03;
+      }).map(item => ({ spec: item.spec, difference: Math.abs(outerDiameter(item) - sourceDiameter) / sourceDiameter }));
+    }
+
+    function matchesSearch(tire) {
+      if (!state.query) return true;
+      const queryDigits = state.query.replace(/\D/g, "");
+      if (queryDigits && digits(tire.spec).includes(queryDigits)) return true;
+      const textQuery = state.query.replace(/\s/g, "").toLowerCase();
+      return `${tire.brand}${tire.tread}${tire.spec}`.replace(/\s/g, "").toLowerCase().includes(textQuery);
+    }
+
+    function render() {
+      const results = tires.filter(tire => {
+        const size = parsedSpec(tire.spec);
+        return matchesSearch(tire)
+          && (!state.brandQuery || tire.brand.toLocaleLowerCase().includes(state.brandQuery.toLocaleLowerCase()))
+          && (!state.width || String(size?.width) === state.width)
+          && (!state.ratio || String(size?.ratio) === state.ratio)
+          && (!state.rim || String(size?.rim) === state.rim);
+      }).sort((a, b) => a.brand.localeCompare(b.brand, "zh-CN") || a.spec.localeCompare(b.spec, "zh-CN"));
+      document.getElementById("result-count").textContent = `找到 ${results.length} 款`;
+      clearSearch.hidden = !state.query;
+      cardsEl.replaceChildren();
+      if (!results.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.innerHTML = '<div class="empty-icon">⌕</div>没有找到匹配的轮胎<br>试试其他规格或清除筛选条件';
+        cardsEl.append(empty);
+        updateTotal();
+        return;
+      }
+
+      const groups = new Map();
+      results.forEach(tire => {
+        const key = tire.brand.toLocaleLowerCase();
+        if (!groups.has(key)) groups.set(key, { brand: tire.brand, tires: [] });
+        groups.get(key).tires.push(tire);
+      });
+      groups.forEach(group => {
+        const section = document.createElement("section");
+        section.className = "brand-group";
+        const heading = document.createElement("h2");
+        heading.className = "brand-group-title";
+        heading.innerHTML = `<span>${escapeHTML(group.brand)}</span><small>${group.tires.length} 款型号</small>`;
+        section.append(heading);
+        const groupCards = document.createElement("div");
+        groupCards.className = "brand-group-cards";
+        group.tires.forEach((tire, position) => {
+          const status = stockState(tire);
+          const card = document.createElement("article");
+          card.className = "tire-card";
+          card.classList.toggle("is-managing", state.manageMode);
+          card.style.animationDelay = `${Math.min(position * 25, 150)}ms`;
+          const price = unitPrice(tire);
+          const alternatePrice = Number(tire[state.priceMode === "wholesale" ? "clearance" : "wholesale"]);
+          const quantity = state.quantities.get(tire.id) || 0;
+          card.innerHTML = `
+          <div class="card-main">
+            <div class="card-copy">
+              <h3 class="spec">${escapeHTML(tire.spec)}</h3>
+              <div class="tire-name">${escapeHTML(tire.brand)}</div>
+              <div class="tread">${escapeHTML(tire.tread)}</div>
+            </div>
+            <div class="card-price-actions">
+              <div class="price-box">
+                <div class="price">¥${money(price)}</div>
+                <div class="price-label">${state.priceMode === "wholesale" ? "老客户批发价 / 条" : "清仓特价 / 条"}</div>
+                ${alternatePrice !== price ? `<div class="was-price">另一档 ¥${money(alternatePrice)}</div>` : ""}
+              </div>
+              <button type="button" class="delete-card-btn" data-delete-id="${escapeHTML(tire.id)}" aria-label="删除 ${escapeHTML(tire.brand)} ${escapeHTML(tire.spec)}">删除</button>
+            </div>
+          </div>
+          <div class="card-bottom">
+            <div class="meta">
+              <span class="stock ${status}">${statusText(status)}</span>
+              <span>库存 ${Math.max(0, Number(tire.stock))} 条</span>
+              <span>DOT 20${escapeHTML(tire.dot)}</span>
+            </div>
+            <div class="qty" aria-label="调整购买数量">
+              <button type="button" class="qty-btn" data-qty="-1" data-id="${escapeHTML(tire.id)}" aria-label="减少${escapeHTML(tire.spec)}数量">−</button>
+              <span class="qty-value${quantity ? " selected" : ""}">${quantity}</span>
+              <button type="button" class="qty-btn" data-qty="1" data-id="${escapeHTML(tire.id)}" aria-label="增加${escapeHTML(tire.spec)}数量">+</button>
+            </div>
+          </div>`;
+          if (status !== "good") {
+            const alternatives = compatibleTires(tire);
+            const notice = document.createElement("div");
+            notice.className = "substitute";
+            const list = alternatives.length
+              ? `<div class="sub-list">${alternatives.map(item => `<span class="sub-chip">${escapeHTML(item.spec)} · 外径差 ${(item.difference * 100).toFixed(1)}%</span>`).join("")}</div>`
+              : '<span>暂未找到外径误差 ±3% 内且有货的替代规格。</span>';
+            notice.innerHTML = `<strong>${status === "out" ? "该规格暂时无货" : "该规格库存紧张"} · 兼容规格建议</strong><span>按轮胎外径误差 ±3% 计算，仅供参考，请核对车辆适配要求。</span>${list}`;
+            card.append(notice);
+          }
+          groupCards.append(card);
+        });
+        section.append(groupCards);
+        cardsEl.append(section);
+      });
+      updateTotal();
+    }
+
+    function renderManager() {
+      const brands = [...new Set(tires.map(tire => tire.brand))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+      const options = document.getElementById("brand-options");
+      options.replaceChildren(...brands.map(brand => {
+        const option = document.createElement("option");
+        option.value = brand;
+        return option;
+      }));
+      document.getElementById("manager-count").textContent = `${tires.length} 条记录`;
+    }
+
+    function parseBatchLine(line) {
+      const tail = line.match(/^(.*?)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(现货|紧张|无货)\s+(\d{2,4})\s*$/);
+      if (!tail) throw new Error("应包含批发价、清仓价、库存状态和DOT年份");
+      const fields = tail[1].match(/^(\S+)\s+(\d{3}\s*\/?\s*\d{2}\s*R?\s*\d{2})\s+(.+)$/i);
+      if (!fields) throw new Error("应以“品牌 规格 花纹”开头");
+      const stockStatus = tail[4];
+      return normalizeTire({
+        brand: fields[1],
+        spec: fields[2],
+        tread: fields[3].trim(),
+        wholesale: tail[2],
+        clearance: tail[3],
+        stock: stockStatus === "现货" ? 10 : stockStatus === "紧张" ? 3 : 0,
+        stockStatus,
+        dot: tail[5]
+      });
+    }
+
+    function selectManagerTab(tab) {
+      const isSingle = tab === "single";
+      document.getElementById("single-tab").classList.toggle("active", isSingle);
+      document.getElementById("single-tab").setAttribute("aria-selected", String(isSingle));
+      document.getElementById("batch-tab").classList.toggle("active", !isSingle);
+      document.getElementById("batch-tab").setAttribute("aria-selected", String(!isSingle));
+      document.getElementById("single-pane").hidden = !isSingle;
+      document.getElementById("batch-pane").hidden = isSingle;
+    }
+
+    function importBatch() {
+      const lines = document.getElementById("batch-input").value.split(/\r?\n/)
+        .map((line, index) => ({ line: line.trim(), number: index + 1 }))
+        .filter(item => item.line);
+      const errors = [];
+      let added = 0;
+      let duplicates = 0;
+      const next = [...tires];
+      lines.forEach(({ line, number }) => {
+        try {
+          const tire = parseBatchLine(line);
+          if (next.some(existing => sameTire(existing, tire))) {
+            duplicates++;
+            return;
+          }
+          next.push(tire);
+          added++;
+        } catch (error) {
+          errors.push(`第 ${number} 行：${error instanceof Error ? error.message : "格式无法识别"}`);
+        }
+      });
+      if (!lines.length) {
+        document.getElementById("batch-errors").textContent = "请先粘贴至少一条轮胎记录。";
+        return;
+      }
+      if (added && !applyTires(next)) return;
+      document.getElementById("batch-errors").textContent = errors.length
+        ? `成功导入 ${added} 条，跳过重复 ${duplicates} 条。\n${errors.join("\n")}`
+        : `解析完成：导入 ${added} 条，跳过重复 ${duplicates} 条。`;
+      if (added) showToast(`已批量导入 ${added} 条轮胎记录`);
+    }
+
+    function persistTires(nextTires) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTires));
+        return true;
+      } catch (error) {
+        showToast(`保存到本机失败：${error instanceof Error ? error.message : "存储不可用"}`);
+        return false;
+      }
+    }
+
+    function loadTires() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored === null) return normalizeCollection(TIRE_DATA);
+        const parsed = JSON.parse(stored);
+        if (!Array.isArray(parsed)) throw new Error("本地型号数据格式无效");
+        const normalized = normalizeCollection(parsed);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+        } catch (error) {
+          showToast(`已读取型号，但无法保存规范化结果：${error instanceof Error ? error.message : "存储不可用"}`);
+        }
+        return normalized;
+      } catch (error) {
+        showToast(`读取本地型号失败，已使用初始价目表：${error instanceof Error ? error.message : "存储不可用"}`);
+        return normalizeCollection(TIRE_DATA);
+      }
+    }
+
+    function applyTires(nextTires) {
+      const normalized = normalizeCollection(nextTires);
+      if (!persistTires(normalized)) return false;
+      tires = normalized;
+      const validIds = new Set(tires.map(tire => tire.id));
+      state.quantities.forEach((_, id) => {
+        if (!validIds.has(id)) state.quantities.delete(id);
+      });
+      renderFilters();
+      renderManager();
+      render();
+      return true;
+    }
+
+    function updateTotal() {
+      let quantity = 0;
+      let total = 0;
+      state.quantities.forEach((count, id) => {
+        const tire = tires.find(item => item.id === id);
+        if (!tire) return;
+        if (count > 0) {
+          quantity += count;
+          total += count * unitPrice(tire);
+        }
+      });
+      document.getElementById("total-count").textContent = `已选 ${quantity} 条`;
+      document.getElementById("total-amount").textContent = money(total);
+      document.getElementById("make-quote").disabled = quantity === 0;
+    }
+
+    function quoteMarkup() {
+      const rows = [];
+      state.quantities.forEach((quantity, id) => {
+        if (quantity > 0) {
+          const tire = tires.find(item => item.id === id);
+          if (!tire) return;
+          const price = unitPrice(tire);
+          rows.push({ tire, quantity, price, sum: price * quantity });
+        }
+      });
+      const quantity = rows.reduce((sum, row) => sum + row.quantity, 0);
+      const total = rows.reduce((sum, row) => sum + row.sum, 0);
+      const date = new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      return `<div style="width:720px;padding:48px 46px;color:#111;background:#fff;font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:22px;border-bottom:3px solid #111">
+          <div><div style="font-size:30px;font-weight:800;letter-spacing:2px">轮胎批发报价单</div><div style="margin-top:8px;color:#555;font-size:13px">TIRES WHOLESALE QUOTATION</div></div>
+          <div style="text-align:right;color:#555;font-size:14px;line-height:1.9">报价日期：${escapeHTML(date)}<br>报价类型：${state.priceMode === "wholesale" ? "老客户批发价" : "清仓特价"}</div>
+        </div>
+        <div style="padding:17px 0 14px;font-size:14px">客户：________________________　　报价有效期：当日有效</div>
+        <table style="width:100%;border-collapse:collapse;font-size:14px;text-align:center">
+          <thead><tr style="background:#f2f3f4"><th style="padding:13px 8px;border:1px solid #222">序号</th><th style="padding:13px 8px;border:1px solid #222">轮胎规格</th><th style="padding:13px 8px;border:1px solid #222">品牌 / 花纹</th><th style="padding:13px 8px;border:1px solid #222">单价</th><th style="padding:13px 8px;border:1px solid #222">数量</th><th style="padding:13px 8px;border:1px solid #222">金额</th></tr></thead>
+          <tbody>${rows.map((row, i) => `<tr><td style="padding:13px 8px;border:1px solid #222">${i + 1}</td><td style="padding:13px 8px;border:1px solid #222;font-weight:700">${escapeHTML(row.tire.spec)}</td><td style="padding:13px 8px;border:1px solid #222">${escapeHTML(row.tire.brand)} ${escapeHTML(row.tire.tread)}</td><td style="padding:13px 8px;border:1px solid #222">¥${money(row.price)}</td><td style="padding:13px 8px;border:1px solid #222">${row.quantity}</td><td style="padding:13px 8px;border:1px solid #222">¥${money(row.sum)}</td></tr>`).join("")}
+          <tr><td colspan="4" style="padding:14px 8px;border:1px solid #222;text-align:right;font-weight:700">合计</td><td style="padding:14px 8px;border:1px solid #222;font-weight:700">${quantity} 条</td><td style="padding:14px 8px;border:1px solid #222;font-size:18px;font-weight:800">¥${money(total)}</td></tr></tbody>
+        </table>
+        <div style="margin-top:22px;padding:15px 16px;border:1px solid #222;font-size:13px;line-height:1.8">备注：以上价格为批发参考价，库存及最终成交价以确认订单时为准。<br>感谢合作，祝生意兴隆！</div>
+        <div style="display:flex;justify-content:space-between;margin-top:22px;color:#555;font-size:13px"><span>供货方签字：________________</span><span>客户确认：________________</span></div>
+      </div>`;
+    }
+
+    async function createQuoteImage() {
+      const button = document.getElementById("make-quote");
+      button.disabled = true;
+      button.textContent = "正在生成…";
+      const staging = document.createElement("div");
+      staging.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;background:#fff";
+      staging.innerHTML = quoteMarkup();
+      document.body.append(staging);
+      try {
+        if (!window.html2canvas) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+            script.onload = resolve;
+            script.onerror = () => reject(new Error("html2canvas CDN 加载失败，请检查网络后重试"));
+            document.head.append(script);
+          });
+        }
+        const canvas = await window.html2canvas(staging.firstElementChild, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+        document.getElementById("quote-image").src = canvas.toDataURL("image/png");
+        document.getElementById("quote-modal").classList.add("open");
+        document.getElementById("close-modal").focus();
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : "报价单图片生成失败，请重试");
+      } finally {
+        staging.remove();
+        button.disabled = false;
+        button.textContent = "生成报价单图片";
+      }
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    searchEl.addEventListener("input", () => {
+      state.query = searchEl.value.trim();
+      render();
+    });
+    document.getElementById("brand-search").addEventListener("input", event => {
+      state.brandQuery = event.target.value.trim();
+      render();
+    });
+    clearSearch.addEventListener("click", () => {
+      searchEl.value = "";
+      state.query = "";
+      searchEl.focus();
+      render();
+    });
+    document.querySelector(".filter-area").addEventListener("click", event => {
+      const button = event.target.closest("[data-filter-key]");
+      if (!button) return;
+      state[button.dataset.filterKey] = button.dataset.filterValue;
+      renderFilters();
+      render();
+    });
+    document.getElementById("open-model-modal").addEventListener("click", () => {
+      selectManagerTab("single");
+      document.getElementById("batch-errors").textContent = "";
+      document.getElementById("model-modal").classList.add("open");
+      document.getElementById("tire-form").elements.brand.focus();
+    });
+    document.getElementById("close-model-modal").addEventListener("click", () => document.getElementById("model-modal").classList.remove("open"));
+    document.getElementById("model-modal").addEventListener("click", event => {
+      if (event.target.id === "model-modal") event.currentTarget.classList.remove("open");
+    });
+    document.getElementById("toggle-manage-mode").addEventListener("click", event => {
+      state.manageMode = !state.manageMode;
+      event.currentTarget.classList.toggle("active", state.manageMode);
+      event.currentTarget.setAttribute("aria-pressed", String(state.manageMode));
+      event.currentTarget.textContent = state.manageMode ? "退出管理模式" : "管理模式（删改）";
+      render();
+    });
+    document.getElementById("single-tab").addEventListener("click", () => selectManagerTab("single"));
+    document.getElementById("batch-tab").addEventListener("click", () => selectManagerTab("batch"));
+    document.getElementById("batch-import").addEventListener("click", importBatch);
+    document.getElementById("restore-data").addEventListener("click", () => {
+      if (!window.confirm("恢复后将用初始示例数据覆盖当前型号列表，确定继续吗？")) return;
+      if (applyTires(TIRE_DATA)) {
+        state.manageMode = false;
+        const toggle = document.getElementById("toggle-manage-mode");
+        toggle.classList.remove("active");
+        toggle.setAttribute("aria-pressed", "false");
+        toggle.textContent = "管理模式（删改）";
+        render();
+        document.getElementById("model-modal").classList.remove("open");
+        showToast("已恢复初始示例数据");
+      }
+    });
+    const tireForm = document.getElementById("tire-form");
+    tireForm.elements.spec.addEventListener("blur", event => {
+      const normalized = normalizeSpec(event.target.value);
+      if (normalized) event.target.value = normalized;
+    });
+    tireForm.addEventListener("submit", event => {
+      event.preventDefault();
+      let tire;
+      try {
+        tire = normalizeTire(Object.fromEntries(new FormData(tireForm)));
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : "轮胎数据无效");
+        return;
+      }
+      if (tires.some(existing => sameTire(existing, tire))) {
+        showToast("这条轮胎记录已存在，未重复添加");
+        return;
+      }
+      if (applyTires([...tires, tire])) {
+        tireForm.reset();
+        tireForm.elements.stock.value = "10";
+        document.getElementById("model-modal").classList.remove("open");
+        showToast(`已添加 ${tire.brand} ${tire.spec}`);
+      }
+    });
+    document.querySelector(".price-toggle").addEventListener("click", event => {
+      const button = event.target.closest("[data-price]");
+      if (!button || state.priceMode === button.dataset.price) return;
+      state.priceMode = button.dataset.price;
+      document.querySelectorAll(".price-option").forEach(option => option.classList.toggle("active", option === button));
+      render();
+    });
+    cardsEl.addEventListener("click", event => {
+      const deleteButton = event.target.closest("[data-delete-id]");
+      if (deleteButton) {
+        if (!state.manageMode) return;
+        const tire = tires.find(item => item.id === deleteButton.dataset.deleteId);
+        if (tire && window.confirm(`确定删除 ${tire.brand} ${tire.spec}（${tire.tread}）吗？`)) {
+          if (applyTires(tires.filter(item => item.id !== tire.id))) showToast(`已删除 ${tire.brand} ${tire.spec}`);
+        }
+        return;
+      }
+      const button = event.target.closest("[data-qty]");
+      if (!button) return;
+      const tire = tires.find(item => item.id === button.dataset.id);
+      if (!tire) return;
+      const next = Math.max(0, Math.min(Number(tire.stock) || 0, (state.quantities.get(tire.id) || 0) + Number(button.dataset.qty)));
+      if (next === 0) state.quantities.delete(tire.id);
+      else state.quantities.set(tire.id, next);
+      render();
+    });
+    document.getElementById("make-quote").addEventListener("click", createQuoteImage);
+    document.getElementById("close-modal").addEventListener("click", () => document.getElementById("quote-modal").classList.remove("open"));
+    document.getElementById("copy-quote").addEventListener("click", () => document.getElementById("quote-modal").classList.remove("open"));
+    document.getElementById("quote-modal").addEventListener("click", event => {
+      if (event.target.id === "quote-modal") event.currentTarget.classList.remove("open");
+    });
+    document.getElementById("save-quote").addEventListener("click", () => {
+      const image = document.getElementById("quote-image");
+      const link = document.createElement("a");
+      link.href = image.src;
+      link.download = `轮胎报价单-${new Date().toISOString().slice(0, 10)}.png`;
+      link.click();
+      showToast("如未自动保存，可长按报价单图片保存");
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        document.getElementById("quote-modal").classList.remove("open");
+        document.getElementById("model-modal").classList.remove("open");
+      }
+    });
+    tires = loadTires();
+    renderFilters();
+    renderManager();
+    render();
+  </script>
+</body>
+</html>
