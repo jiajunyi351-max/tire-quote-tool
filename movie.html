@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>今日观影抽签 · 私人电影票根</title>
+  <style>
+    /* ==========================================================================
+       1. 设计系统与变量定义 (独立杂志 & 实体观影签票美学)
+       ========================================================================== */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-paper: #FAF9F6;
+      --bg-subtle: #F4F4F5;
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+      --border-hairline: #E4E4E7;
+      --border-strong: #18181B;
+      --accent-ink: #18181B;
+      --accent-bookmark: #1E3A2F;
+      --shadow-card: 0 14px 34px -10px rgba(24, 24, 27, 0.07), 0 2px 6px -1px rgba(24, 24, 27, 0.03);
+      --radius-ticket: 18px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease-crisp: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 主容器自适应安全区 */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      margin: 0 auto;
+      padding-top: env(safe-area-inset-top, 12px);
+      padding-bottom: env(safe-area-inset-bottom, 14px);
+      position: relative;
+      background: var(--bg-page);
+    }
+
+    /* ==========================================================================
+       2. 顶部栏 & 审美雷达分类导航
+       ========================================================================== */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-paper);
+      color: var(--text-primary);
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.15s var(--ease-crisp);
+    }
+
+    .icon-pill-btn:active {
+      transform: scale(0.96);
+      background: var(--bg-subtle);
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    /* 横向滑动分类栏：升级为纸本刊物目录索引风格 */
+    .radar-nav-wrap {
+      position: relative;
+      flex-shrink: 0;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-paper);
+      padding: 0;
+    }
+
+    .radar-nav {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 0 16px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .radar-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .radar-tab {
+      flex-shrink: 0;
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 11px 10px 10px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: color 0.18s var(--ease-crisp);
+    }
+
+    .radar-tab .tab-idx {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
+      opacity: 0.65;
+    }
+
+    .radar-tab.active {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .radar-tab.active .tab-idx {
+      color: var(--accent-bookmark);
+      opacity: 1;
+    }
+
+    .radar-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 2px;
+      background: var(--text-primary);
+    }
+
+    .radar-tab:not(.active):active {
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       3. 核心舞台：实体电影票根卡片（叠卡景深与丝滑惯性交互）
+       ========================================================================== */
+    .stage-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 14px 20px 12px;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* 叠卡底托：营造一叠实体纸张票根的厚度感 */
+    .ticket-stack-shadow {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ticket-stack-shadow::before,
+    .ticket-stack-shadow::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-ticket);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hairline);
+      pointer-events: none;
+      transition: transform 0.25s var(--ease-crisp);
+    }
+
+    .ticket-stack-shadow::before {
+      transform: translateY(6px) scale(0.965);
+      opacity: 0.65;
+      z-index: 1;
+    }
+
+    .ticket-stack-shadow::after {
+      transform: translateY(3px) scale(0.982);
+      opacity: 0.85;
+      z-index: 2;
+    }
+
+    .ticket-card {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-ticket);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 3;
+      user-select: none;
+      touch-action: pan-y;
+      cursor: grab;
+      will-change: transform, opacity;
+      transition: transform 0.26s var(--ease-crisp), opacity 0.2s ease;
+    }
+
+    .ticket-card:active {
+      cursor: grabbing;
+    }
+
+    .ticket-card.is-dragging {
+      transition: none;
+    }
+
+    /* 抽签落位入场动效 */
+    @keyframes ticketDealIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.965);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .ticket-card.is-entering {
+      animation: ticketDealIn 0.26s var(--ease-crisp) forwards;
+    }
+
+    /* 摇一签洗牌退场 */
+    .ticket-card.is-shuffling-out {
+      transform: translate3d(0, -18px, 0) scale(0.95) rotate(-1.5deg);
+      opacity: 0;
+    }
+
+    /* 滑动状态提示水印 */
+    .swipe-stamp {
+      position: absolute;
+      top: 22px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border: 1.5px solid;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.1s linear;
+    }
+
+    .swipe-stamp.want {
+      left: 20px;
+      color: var(--accent-bookmark);
+      border-color: var(--accent-bookmark);
+      background: rgba(255, 255, 255, 0.94);
+      transform: rotate(-6deg);
+    }
+
+    .swipe-stamp.skip {
+      right: 20px;
+      color: var(--text-secondary);
+      border-color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.94);
+      transform: rotate(6deg);
+    }
+
+    /* 票根上半部分：线稿插画与片名信息 */
+    .ticket-top {
+      padding: 18px 22px 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .ticket-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .radar-tag-pill {
+      font-family: var(--font-serif);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      padding: 3px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .ticket-serial {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* 极简黑白胶片与月窗线稿插画容器 */
+    .illustration-box {
+      width: 100%;
+      height: 102px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .illustration-caption {
+      position: absolute;
+      bottom: 6px;
+      right: 10px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    /* 杂志级大字排版 */
+    .movie-title-zh {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .movie-title-orig {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 3px;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .movie-credits {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .credit-dot {
+      color: var(--text-muted);
+    }
+
+    /* 电影气味标签组 */
+    .vibe-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .vibe-tag {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    /* 票根中段齿孔打孔分割线 */
+    .ticket-perforation {
+      position: relative;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      flex-shrink: 0;
+    }
+
+    .ticket-perforation::before,
+    .ticket-perforation::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 20px;
+      height: 20px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-hairline);
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+
+    .ticket-perforation::before {
+      left: -11px;
+      box-shadow: inset -2px 0 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .ticket-perforation::after {
+      right: -11px;
+      box-shadow: inset 2px 0 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .perforation-line {
+      width: 100%;
+      height: 1px;
+      border-top: 1.5px dashed #D6D3CB;
+    }
+
+    /* 票根下半部分：诗意签语、氛围短介与检索工具 */
+    .ticket-bottom {
+      padding: 6px 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .divination-verse {
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+      padding-left: 9px;
+      border-left: 2px solid var(--text-primary);
+    }
+
+    .synopsis-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .synopsis-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .curator-note {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ticket-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .tool-mini-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s var(--ease-crisp);
+    }
+
+    .tool-mini-btn:active {
+      transform: scale(0.97);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* 空状态卡片 */
+    .empty-state {
+      text-align: center;
+      padding: 36px 24px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-ticket);
+      width: 100%;
+    }
+
+    .empty-state h3 {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    /* ==========================================================================
+       4. 底部实体操作台：贴合纸本印章与签筒质感的统一设计
+       ========================================================================== */
+    .bottom-dock {
+      padding: 8px 20px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-page);
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 8px;
+      background: var(--bg-paper);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .dock-btn {
+      height: 42px;
+      border-radius: 8px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: transform 0.15s var(--ease-crisp), background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.96);
+    }
+
+    .dock-btn.btn-seen:hover,
+    .dock-btn.btn-seen:active {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-color: var(--border-hairline);
+    }
+
+    .dock-btn.btn-next {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border: 1px solid var(--text-primary);
+      box-shadow: 0 2px 6px rgba(24, 24, 27, 0.06);
+      position: relative;
+    }
+
+    .dock-btn.btn-next::before {
+      content: "✦";
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .dock-btn.btn-want {
+      color: var(--accent-bookmark);
+    }
+
+    .dock-btn.btn-want:hover,
+    .dock-btn.btn-want:active {
+      background: #F4F7F5;
+      border-color: rgba(30, 58, 47, 0.22);
+    }
+
+    .dock-sub-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .undo-link {
+      font-family: var(--font-serif);
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 11.5px;
+      padding: 2px 4px;
+    }
+
+    .undo-link:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+      text-decoration: none;
+    }
+
+    /* ==========================================================================
+       5. 抽屉 / 模态面板 (我的票夹、录新片、AI 顺藤摸瓜)
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 40;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 520px;
+      margin: 0 auto;
+      max-height: 84vh;
+      background: #FFFFFF;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.08);
+      transform: translateY(102%);
+      transition: transform 0.26s var(--ease-crisp);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    .drawer-sheet.open {
+      transform: translateY(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-paper);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .drawer-body {
+      padding: 16px 22px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* 抽屉内分段切换 */
+    .segment-control {
+      display: flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .segment-btn {
+      flex: 1;
+      padding: 7px 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .segment-btn.active {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    /* 列表项 */
+    .saved-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .saved-item:last-child {
+      border-bottom: none;
+    }
+
+    .saved-info h4 {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .saved-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .saved-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-chip-btn {
+      padding: 5px 9px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-paper);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    /* 表单样式 (录新片) */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-paper);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--text-primary);
+      background: #FFFFFF;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .primary-submit-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* AI 提示词卡片 */
+    .prompt-preview-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+    }
+
+    /* 轻量 Toast 提示 */
+    .toast-pill {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(17, 24, 39, 0.92);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s var(--ease-crisp);
+      z-index: 100;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- 1. 顶部品牌与快捷入口 -->
+    <header class="top-header">
+      <div class="brand-block">
+        <span class="brand-kicker">CINEMA LOTTERY · 顺应此刻的灵魂频率</span>
+        <h1 class="brand-title">观影抽签</h1>
+      </div>
+      <div class="top-actions">
+        <button class="icon-pill-btn" id="btnOpenAdd" title="录入私藏影片">+ 私藏</button>
+        <button class="icon-pill-btn" id="btnOpenWallet">
+          <span>私人票夹</span>
+          <span class="badge-count" id="wantCountBadge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 心境抽签签筒导航（书签目录索引风格） -->
+    <nav class="radar-nav-wrap" aria-label="心境抽签签筒分类">
+      <div class="radar-nav" id="radarNav">
+        <button class="radar-tab active" data-radar="all"><span class="tab-idx">00</span>全部签筒</button>
+        <button class="radar-tab" data-radar="breeze"><span class="tab-idx">01</span>微风漫谈</button>
+        <button class="radar-tab" data-radar="stillwater"><span class="tab-idx">02</span>静水深流</button>
+        <button class="radar-tab" data-radar="timegaze"><span class="tab-idx">03</span>时间凝视</button>
+        <button class="radar-tab" data-radar="tenderness"><span class="tab-idx">04</span>冷面温柔</button>
+        <button class="radar-tab" data-radar="labyrinth"><span class="tab-idx">05</span>精密迷宫</button>
+      </div>
+    </nav>
+
+    <!-- 3. 主舞台：实体观影签票卡片 -->
+    <main class="stage-area" id="stageArea">
+      <!-- 动态渲染票根卡片或空状态 -->
+    </main>
+
+    <!-- 4. 底部实体操作台 -->
+    <footer class="bottom-dock">
+      <div class="action-buttons">
+        <button class="dock-btn btn-seen" id="btnSeen">
+          <span>已阅 · 封存</span>
+        </button>
+        <button class="dock-btn btn-next" id="btnNext">
+          <span>再摇一签</span>
+        </button>
+        <button class="dock-btn btn-want" id="btnWant">
+          <span>收入票夹</span>
+        </button>
+      </div>
+      <div class="dock-sub-bar">
+        <span id="poolStatusText">ALL · 尚余 32 签 · 左右划动切签</span>
+        <button class="undo-link" id="btnUndo" disabled>撤回上一签</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 抽屉遮罩 -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- 抽屉 1：私人票夹（想看清单 & 已屏蔽列表） -->
+  <section class="drawer-sheet" id="walletDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">私人票夹</h2>
+      <button class="close-btn" data-close-drawer>&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="segment-control">
+        <button class="segment-btn active" data-wallet-tab="want">想看清单 (<span id="tabWantNum">0</span>)</button>
+        <button class="segment-btn" data-wallet-tab="seen">已看屏蔽 (<span id="tabSeenNum">0</span>)</button>
+      </div>
+      <div id="walletListContainer"></div>
+    </div>
+  </section>
+
+  <!-- 抽屉 2：手动录入私藏新片 -->
+  <section class="drawer-sheet" id="addDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">录入私藏签票</h2>
+      <button class="close-btn" data-close-drawer>&times;</button>
+    </div>
+    <div class="drawer-body">
+      <form id="addMovieForm">
+        <div class="form-group">
+          <label class="form-label">中文片名 *</label>
+          <input type="text" class="form-input" id="inputTitleZh" placeholder="例如：七月黎明" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">导演 / 署名</label>
+            <input type="text" class="form-input" id="inputDirector" placeholder="例如：纪尧姆·布哈克" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">年份 / 国家</label>
+            <input type="text" class="form-input" id="inputYearCountry" placeholder="例如：2020 · 法国" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">归入心境签筒</label>
+          <select class="form-select" id="inputRadar">
+            <option value="breeze">微风漫谈（轻盈对白、夏日流转与微妙心事）</option>
+            <option value="stillwater">静水深流（诗意凝视、公路漫游与虚实边界）</option>
+            <option value="timegaze">时间凝视（克制长镜头、时代切片与都市孤寂）</option>
+            <option value="tenderness">冷面温柔（海岸静默、荒诞幽默与不期而遇的暖意）</option>
+            <option value="labyrinth">精密迷宫（时间折纸、结构谜题与冷峻脑洞）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">专属签语或氛围短记</label>
+          <textarea class="form-textarea" id="inputNote" rows="2" placeholder="写下一句此刻适合看它的心情签语..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">气味关键词（选填，用空格隔开）</label>
+          <input type="text" class="form-input" id="inputTags" placeholder="例如：夏夜 公路 慵懒" />
+        </div>
+        <button type="submit" class="primary-submit-btn">印制签票并收入签筒</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 轻量 Toast 提示 -->
+  <div class="toast-pill" id="toastPill">已复制到剪贴板</div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * 1. 60 部心境抽签精选片库 (五大签筒各 12 部，按情绪与情趣划分)
+     * ==========================================================================
+     */
+    const MOOD_META = {
+      breeze: { label: "微风漫谈", signRank: "上上签" },
+      stillwater: { label: "静水深流", signRank: "清宁签" },
+      timegaze: { label: "时间凝视", signRank: "静观签" },
+      tenderness: { label: "冷面温柔", signRank: "微醺签" },
+      labyrinth: { label: "精密迷宫", signRank: "破局签" }
+    };
+
+    const DEFAULT_MOVIES = [
+      // --- 01. 微风漫谈（12部：轻盈对白、夏日流转、微妙情感拉扯） ---
+      {
+        id: "m01",
+        titleZh: "将来的事",
+        titleOrig: "L'Avenir",
+        year: "2016",
+        country: "法国 / 德国",
+        director: "米娅·汉森-洛夫",
+        duration: "102m",
+        radar: "breeze",
+        tags: ["夏末哲学", "山居木屋", "体面出走"],
+        verse: "宜在夏末午后独坐，听一场体面而轻盈的中年出走。",
+        note: "一位巴黎哲学教师接连遭遇婚姻变故与母亲离世，她带着一只黑猫走进阿尔卑斯山居与旧书店，在失去一切中意外触摸到自由。"
+      },
+      {
+        id: "m02",
+        titleZh: "这时对，那时错",
+        titleOrig: "지금은맞고그때는틀리다",
+        year: "2015",
+        country: "韩国",
+        director: "洪常秀",
+        duration: "121m",
+        radar: "breeze",
+        tags: ["平行偶遇", "微醺对谈", "微妙拉扯"],
+        verse: "宜微醺时分观看，同一段午后偶遇竟能开出两朵截然不同的花。",
+        note: "导演早到一天在古宫邂逅年轻女画家，影片以同一批人物重演两遍相识经过，微妙的坦诚与虚伪让午后咖啡与烧酒席开出截然不同的结局。"
+      },
+      {
+        id: "m03",
+        titleZh: "七月黎明",
+        titleOrig: "À l'abordage",
+        year: "2020",
+        country: "法国",
+        director: "纪尧姆·布哈克",
+        duration: "95m",
+        radar: "breeze",
+        tags: ["盛夏出逃", "河畔帐篷", "法式轻喜剧"],
+        verse: "宜放下所有计划，随两位笨拙青年搭一趟去南方河畔的顺风车。",
+        note: "巴黎夏夜的一场临时起意，两个笨拙青年为了追随心动女孩搭顺风车前往南方河谷，帐篷、溪水与突如其来的阵雨让人瞬间松弛。"
+      },
+      {
+        id: "m04",
+        titleZh: "逃走的女人",
+        titleOrig: "도망친 여자",
+        year: "2020",
+        country: "韩国",
+        director: "洪常秀",
+        duration: "77m",
+        radar: "breeze",
+        tags: ["午后闲聊", "女性暗流", "极简留白"],
+        verse: "宜泡一杯淡茶，看三场看似平淡的午后闲聊如何掀起心底暗流。",
+        note: "五年来首次与丈夫分开的几天里，她在首尔郊区依次拜访三位旧友，礼貌的切苹果、喝茶与寒暄之下，暗藏着对婚姻与自由的悄然试探。"
+      },
+      {
+        id: "m05",
+        titleZh: "伯格曼岛",
+        titleOrig: "Bergman Island",
+        year: "2021",
+        country: "法国 / 瑞典",
+        director: "米娅·汉森-洛夫",
+        duration: "112m",
+        radar: "breeze",
+        tags: ["海岛夏日", "戏中戏", "创作与婚姻"],
+        verse: "宜吹着晚风打开，看海岛阳光如何把现实婚姻与戏中初恋叠印。",
+        note: "一对电影伴侣赴北欧法罗岛度夏写剧本，随着灵感流淌，她笔下那段炽热又遗憾的婚礼重逢渐渐渗入两人真实的沉默缝隙。"
+      },
+      {
+        id: "m06",
+        titleZh: "夏夜之恋",
+        titleOrig: "Un amour de jeunesse",
+        year: "2011",
+        country: "法国",
+        director: "米娅·汉森-洛夫",
+        duration: "110m",
+        radar: "breeze",
+        tags: ["初恋余震", "八年跨度", "河流与建筑"],
+        verse: "宜怀念某个远去的夏天，不必追问结局，只需感受时间流过皮肤。",
+        note: "十五岁少女在南法溪流边经历刻骨初恋，男友远赴南美后她投身建筑学习，八年间重逢与告别如河水般自然流淌。"
+      },
+      {
+        id: "m07",
+        titleZh: "海边酒店",
+        titleOrig: "강변호텔",
+        year: "2018",
+        country: "韩国",
+        director: "洪常秀",
+        duration: "96m",
+        radar: "breeze",
+        tags: ["黑白雪景", "江畔漫步", "诗与烧酒"],
+        verse: "宜冬日雪落时分，在黑白江岸边听几句突如其来的诗与真心话。",
+        note: "汉江边银装素裹的旅馆里，预感大限将至的老诗人召来两个疏离的儿子，并与楼下两个刚经历心碎的年轻女人展开温柔对话。"
+      },
+      {
+        id: "m33",
+        titleZh: "夏之庭",
+        titleOrig: "夏の庭",
+        year: "1994",
+        country: "日本",
+        director: "相米慎二",
+        duration: "113m",
+        radar: "breeze",
+        tags: ["蝉鸣庭院", "一老三少", "夏日成长"],
+        verse: "宜在蝉鸣盛夏重拾少年好奇，看一座荒草庭院如何在夏末开花。",
+        note: "三个小学生因为好奇死亡而轮流监视独居老人，却在帮老人修整荒芜庭院、晒被子与乘凉的夏日里，收获了最温柔的生命课。"
+      },
+      {
+        id: "m34",
+        titleZh: "搬家",
+        titleOrig: "お引越し",
+        year: "1993",
+        country: "日本",
+        director: "相米慎二",
+        duration: "124m",
+        radar: "breeze",
+        tags: ["琵琶湖畔", "少女出走", "奇幻花火"],
+        verse: "宜跟随少女奔向琵琶湖畔，在祭典火光里与成长的阵痛挥手告别。",
+        note: "父母分居后，古灵精怪的小学女孩暗中策划一场全家琵琶湖旅行试图撮合双亲，却在湖畔夜色与森林迷途中完成了属于自己的告别。"
+      },
+      {
+        id: "m35",
+        titleZh: "独自在夜晚的海边",
+        titleOrig: "밤의 해변에서 혼자",
+        year: "2017",
+        country: "韩国",
+        director: "洪常秀",
+        duration: "101m",
+        radar: "breeze",
+        tags: ["异国冬海", "沙滩独卧", "清醒自白"],
+        verse: "宜在海风微凉时独行，听一位女演员在寒冬沙滩上问清爱为何物。",
+        note: "经历恋情风波的女演员远赴汉堡又回到韩国江陵海边，在散步、小酌与朋友的深夜长谈中，赤诚解剖自己对爱与自由的执念。"
+      },
+      {
+        id: "m36",
+        titleZh: "南法宝藏",
+        titleOrig: "Les Contes de juillet",
+        year: "2017",
+        country: "法国",
+        director: "纪尧姆·布哈克",
+        duration: "70m",
+        radar: "breeze",
+        tags: ["7月14日", "湖畔偶遇", "自然派小品"],
+        verse: "宜用七十分钟偷得半日闲，看巴黎近郊湖畔两段轻盈如风的夏日小插曲。",
+        note: "法国国庆日的阳光下，从赛尔吉湖畔的青年搭讪到巴黎公寓的意外访客，两段近乎即兴的夏日小品捕捉到生活最鲜活的呼吸。"
+      },
+      {
+        id: "m37",
+        titleZh: "五月黎明",
+        titleOrig: "Après mai",
+        year: "2012",
+        country: "法国",
+        director: "奥利维耶·阿萨亚斯",
+        duration: "122m",
+        radar: "breeze",
+        tags: ["青春潮汐", "南欧漫游", "画布与胶片"],
+        verse: "宜怀念理想主义沸腾的年纪，看少年在画布、电影与旅途中寻找坐标。",
+        note: "七十年代初的巴黎少年在街头浪潮退去后，背起画夹前往意大利与伦敦漫游，在爱欲、绘画与实验电影之间摸索人生的方向。"
+      },
+
+      // --- 02. 静水深流（12部：诗意凝视、公路漫游、真实与虚构的边界） ---
+      {
+        id: "m08",
+        titleZh: "蜂巢精灵",
+        titleOrig: "El espíritu de la colmena",
+        year: "1973",
+        country: "西班牙",
+        director: "维克多·艾里斯",
+        duration: "98m",
+        radar: "stillwater",
+        tags: ["琥珀光影", "童年凝视", "荒原寓言"],
+        verse: "宜调暗房间灯光，跟随六岁女孩的眼睛在荒原石屋寻找隐秘精灵。",
+        note: "1940年西班牙荒原村落，六岁女孩在露天电影里看见科学怪人后，深信荒野废屋里藏着隐形精灵，用纯真目光丈量战后沉寂的大人世界。"
+      },
+      {
+        id: "m09",
+        titleZh: "白气球",
+        titleOrig: "بادکنک سفید",
+        year: "1995",
+        country: "伊朗",
+        director: "贾法·帕纳西",
+        duration: "85m",
+        radar: "stillwater",
+        tags: ["街头实时", "纯真愿望", "市井温情"],
+        verse: "宜在浮躁傍晚静心，看一条金鱼与一张钞票牵出整座德黑兰的温柔。",
+        note: "伊朗新年倒数前的一个半小时，小女孩攥着买金鱼的钞票不小心掉进街边铁栅栏，焦急寻找的过程实时流淌出德黑兰街头的温柔众生相。"
+      },
+      {
+        id: "m10",
+        titleZh: "能召回前世的布米叔叔",
+        titleOrig: "ลุงบุญมีระลึกชาติ",
+        year: "2010",
+        country: "泰国",
+        director: "阿彼察邦·韦拉斯哈古",
+        duration: "114m",
+        radar: "stillwater",
+        tags: ["丛林夜色", "前世记忆", "梦境无界"],
+        verse: "宜深夜戴上耳机，让泰北丛林的蝉鸣带你走进生死无界的梦境。",
+        note: "患肾病的布米叔叔在泰北山林木屋度过最后时光，亡妻幽灵与化作红眼猴精的失踪儿子安静坐上餐桌，陪他回溯前世与自然轮回。"
+      },
+      {
+        id: "m11",
+        titleZh: "出租车",
+        titleOrig: "تاکسی",
+        year: "2015",
+        country: "伊朗",
+        director: "贾法·帕纳西",
+        duration: "82m",
+        radar: "stillwater",
+        tags: ["车窗视角", "幽默锋芒", "真实边界"],
+        verse: "宜坐上副驾驶位，在市井乘客的玩笑与争辩里看清生活本来的样子。",
+        note: "导演亲自驾驶黄色出租车穿梭德黑兰街头，行车记录仪视角下，盗版影碟商、受伤夫妇、人权律师与手捧金鱼的老人轮番上车上演生活剧场。"
+      },
+      {
+        id: "m12",
+        titleZh: "南方",
+        titleOrig: "El Sur",
+        year: "1983",
+        country: "西班牙 / 法国",
+        director: "维克多·艾里斯",
+        duration: "95m",
+        radar: "stillwater",
+        tags: ["父女秘密", "阴雨阁楼", "散文诗电影"],
+        verse: "宜雨天翻阅旧信，在北方阴雨阁楼里遥望父亲未竟的南方往事。",
+        note: "生活在西班牙北方的少女对沉默寡言的医生父亲充满崇拜，一枚灵摆、几张旧明信片与电影院外的身影，悄然揭开父亲埋藏半生的南方往事。"
+      },
+      {
+        id: "m13",
+        titleZh: "幸福的拉扎罗",
+        titleOrig: "Lazzaro felice",
+        year: "2018",
+        country: "意大利",
+        director: "阿莉切·罗尔瓦赫尔",
+        duration: "128m",
+        radar: "stillwater",
+        tags: ["16mm胶片", "现代圣徒", "穿越时间"],
+        verse: "宜保持赤子之心，看一个眼神清澈的青年如何穿越时间与现代荒原。",
+        note: "与世隔绝的烟草庄园里，眼神清澈近乎愚钝的青年拉扎罗坠崖后意外穿越数十年，走入现代都市废墟，用不染尘埃的善良照见世态炎凉。"
+      },
+      {
+        id: "m38",
+        titleZh: "镜像",
+        titleOrig: "آینه",
+        year: "1997",
+        country: "伊朗",
+        director: "贾法·帕纳西",
+        duration: "95m",
+        radar: "stillwater",
+        tags: ["半途罢演", "戏里戏外", "独自回家"],
+        verse: "宜打破常规预设，看小演员突然摘下麦克风后如何把假戏变成真途。",
+        note: "打着石膏的小女孩在放学路上等不到妈妈，拍到一半她突然对着镜头宣布不演了，剧组只好扛着机器跟拍她独自穿越德黑兰车流的真实归途。"
+      },
+      {
+        id: "m39",
+        titleZh: "爱丽丝城市漫游",
+        titleOrig: "Alice in the Cities",
+        year: "1974",
+        country: "西德",
+        director: "维姆·文德斯",
+        duration: "110m",
+        radar: "stillwater",
+        tags: ["宝丽来照片", "黑白公路", "忘年同行"],
+        verse: "宜背上相机漫无目的出发，在黑白欧洲公路上找回遗失的观察力。",
+        note: "写不出稿的德国记者在美国拍了一叠宝丽来照片，返程途中受托照看九岁女孩爱丽丝，一大一小凭着一张没有门牌的房子照片穿越欧洲寻亲。"
+      },
+      {
+        id: "m40",
+        titleZh: "岁月流逝",
+        titleOrig: "Im Lauf der Zeit",
+        year: "1976",
+        country: "西德",
+        director: "维姆·文德斯",
+        duration: "175m",
+        radar: "stillwater",
+        tags: ["放映机修理", "边境公路", "男性默契"],
+        verse: "宜留出一段不被打扰的长时光，随修理放映机的卡车沿边境缓缓前行。",
+        note: "开着卡车巡回修理乡村影院放映机的男人，在河边偶遇刚经历婚姻破裂的陌生男子，两人沉默结伴沿着两德边境公路展开一段治愈漫游。"
+      },
+      {
+        id: "m41",
+        titleZh: "记忆",
+        titleOrig: "Memoria",
+        year: "2021",
+        country: "哥伦比亚 / 泰国",
+        director: "阿彼察邦·韦拉斯哈古",
+        duration: "136m",
+        radar: "stillwater",
+        tags: ["神秘巨响", "声音考古", "安第斯山谷"],
+        verse: "宜戴上最好的耳机，跟随一声只有她听见的低频巨响走入雨林深处。",
+        note: "旅居波哥大的苏格兰女性在黎明被一声巨响惊醒，她循着声音的记忆走进录音棚与安第斯山谷，在静谧长镜头中触摸大地与时间的回声。"
+      },
+      {
+        id: "m42",
+        titleZh: "温蒂和露西",
+        titleOrig: "Wendy and Lucy",
+        year: "2008",
+        country: "美国",
+        director: "凯莉·莱卡特",
+        duration: "80m",
+        radar: "stillwater",
+        tags: ["一人一狗", "极简公路", "克制尊严"],
+        verse: "宜在安静夜晚感受人与动物最纯粹的羁绊，质朴却直抵人心。",
+        note: "年轻女子带着爱犬露西驾车北上阿拉斯加寻找新生活，车子在俄勒冈小镇抛锚后爱犬走失，她用微薄积蓄与全部温柔在陌生街头苦苦搜寻。"
+      },
+      {
+        id: "m43",
+        titleZh: "闭合山谷",
+        titleOrig: "Cerrar los ojos",
+        year: "2023",
+        country: "西班牙",
+        director: "维克多·艾里斯",
+        duration: "169m",
+        radar: "stillwater",
+        tags: ["三十年重逢", "遗失胶片", "记忆微光"],
+        verse: "宜在夜深时静静凝望银幕，看一卷尘封三十年的残片如何唤醒失忆故人。",
+        note: "息影多年的老导演受电视节目邀请，追忆三十年前在海边拍摄途中神秘失踪的男主角，一卷未完成的胶片最终牵引出跨越半生的海边重逢。"
+      },
+
+      // --- 03. 时间凝视（12部：克制长镜头、时代切片、东亚都市孤寂） ---
+      {
+        id: "m14",
+        titleZh: "偶然与想象",
+        titleOrig: "偶然と想像",
+        year: "2021",
+        country: "日本",
+        director: "滨口龙介",
+        duration: "121m",
+        radar: "timegaze",
+        tags: ["三段短篇", "错位重逢", "精准对白"],
+        verse: "宜在夜深人静时点开，看三次微妙错位如何剖开现代人的孤独内核。",
+        note: "由魔法、敞开的门与再来一次三个独立故事组成，聚焦都市男女在出租车后座、教授办公室与自动扶梯上的微妙错位与迟来坦白。"
+      },
+      {
+        id: "m15",
+        titleZh: "庆州",
+        titleOrig: "경주",
+        year: "2014",
+        country: "韩国",
+        director: "张律",
+        duration: "145m",
+        radar: "timegaze",
+        tags: ["古都漫游", "茶馆旧画", "生死微风"],
+        verse: "宜放慢呼吸节奏，随一位故地重游者在古坟与茶馆间漫无目的游荡。",
+        note: "大学教授为寻找七年前在古都茶馆见过的一幅春画重返庆州，在草木葱郁的王陵与静谧街巷间，生死执念随茶香与偶遇悄然消融。"
+      },
+      {
+        id: "m16",
+        titleZh: "诗",
+        titleOrig: "시",
+        year: "2010",
+        country: "韩国",
+        director: "李沧东",
+        duration: "139m",
+        radar: "timegaze",
+        tags: ["尊严与罪", "凝视日常", "深沉后劲"],
+        verse: "宜在心绪沉静时观看，看一位老妇人如何用凝视与诗句对抗冷漠现实。",
+        note: "患上早期阿兹海默症的优雅老妇人报名学习写诗，试图重新看见苹果与风的模样，却在此时发现相依为命的外孙卷入了一场残酷罪行。"
+      },
+      {
+        id: "m17",
+        titleZh: "路边野餐",
+        titleOrig: "Kaili Blues",
+        year: "2015",
+        country: "中国大陆",
+        director: "毕赣",
+        duration: "110m",
+        radar: "timegaze",
+        tags: ["42分钟长镜头", "山雾火车", "时间折叠"],
+        verse: "宜在潮湿阴雨夜启程，让一镜到底的盘山公路带你穿越过去与梦境。",
+        note: "贵州凯里诊所医生踏上寻找侄子的火车，途中闯入一座时间失去刻度的山镇，过去、当下与亡妻的幻影在42分钟长镜头中无缝交叠。"
+      },
+      {
+        id: "m18",
+        titleZh: "驾驶我的车",
+        titleOrig: "ドライブ・マイ・カー",
+        year: "2021",
+        country: "日本",
+        director: "滨口龙介",
+        duration: "179m",
+        radar: "timegaze",
+        tags: ["红色萨博", "海滨公路", "创伤和解"],
+        verse: "宜留出整晚三小时，在红色老车的海滨公路上与未曾愈合的创伤和解。",
+        note: "丧妻的舞台剧导演赴广岛排戏，与寡言的年轻女司机在每日往返的车厢里听着亡妻录制的台词磁带，两个封闭的灵魂在沉默中彼此疗愈。"
+      },
+      {
+        id: "m19",
+        titleZh: "八月",
+        titleOrig: "The Summer Is Gone",
+        year: "2016",
+        country: "中国大陆",
+        director: "张大磊",
+        duration: "106m",
+        radar: "timegaze",
+        tags: ["九十年代", "黑白蝉鸣", "家属院记忆"],
+        verse: "宜怀旧之夜重温，黑白胶片里的蝉鸣、西瓜与家属院留住了整个九十年代。",
+        note: "九十年代初西部小城国企改制前夕，刚考完初中的少年在暑假里闲逛，透过孩子清澈的眼睛记录下父亲在时代转轨中的体面与温柔。"
+      },
+      {
+        id: "m20",
+        titleZh: "燃烧",
+        titleOrig: "버닝",
+        year: "2018",
+        country: "韩国",
+        director: "李沧东",
+        duration: "148m",
+        radar: "timegaze",
+        tags: ["黄昏默剧", "阶层暗涌", "迷雾悬念"],
+        verse: "宜黄昏日落时分观看，在废弃塑料大棚的微光里凝视青春的虚无与谜团。",
+        note: "送货青年重逢儿时女伴，却被卷入她与神秘富家青年的微妙三角关系，随着女孩突然人间蒸发，一则烧毁塑料大棚的怪癖引出令人战栗的真相。"
+      },
+      {
+        id: "m44",
+        titleZh: "冬眠",
+        titleOrig: "Kış Uykusu",
+        year: "2014",
+        country: "土耳其",
+        director: "努里·比格·锡兰",
+        duration: "196m",
+        radar: "timegaze",
+        tags: ["雪原山旅馆", "知识分子解剖", "炉火长谈"],
+        verse: "宜在寒夜围炉观看，卡帕多奇亚大雪中的几场长谈剥开人性的全部体面。",
+        note: "在安纳托利亚高原经营山洞旅馆的退休演员，与年轻妻子和离异妹妹困在漫天大雪中，一块砸碎车窗的石头引爆了知识分子阶层隐秘的虚伪与孤独。"
+      },
+      {
+        id: "m45",
+        titleZh: "安纳托利亚往事",
+        titleOrig: "Bir Zamanlar Anadolu'da",
+        year: "2011",
+        country: "土耳其",
+        director: "努里·比格·锡兰",
+        duration: "157m",
+        radar: "timegaze",
+        tags: ["深夜车灯", "荒原搜寻", "契诃夫气质"],
+        verse: "宜深夜跟随车灯驶入荒原，在漫长黑夜的闲聊中照见每个人隐秘的伤痕。",
+        note: "检察官、法医与警探押着嫌犯在夜间荒原上寻找埋尸地点，车灯照亮起伏麦浪与水泉，漫长黑夜里的闲聊逐渐折射出每个人各自背负的秘密。"
+      },
+      {
+        id: "m46",
+        titleZh: "幻之光",
+        titleOrig: "幻の光",
+        year: "1995",
+        country: "日本",
+        director: "是枝裕和",
+        duration: "110m",
+        radar: "timegaze",
+        tags: ["能登冬海", "静物构图", "哀伤沉淀"],
+        verse: "宜在安静独处时凝望能登半岛的冬海，看时间如何慢慢抚平无解的告别。",
+        note: "丈夫毫无征兆地卧轨自杀后，年轻妻子带着幼子远嫁能登半岛海边渔村，面对冬日波涛与海风，她终于在送葬火光中问出压在心底多年的困惑。"
+      },
+      {
+        id: "m47",
+        titleZh: "你那边几点",
+        titleOrig: "你那邊幾點",
+        year: "2001",
+        country: "台湾 / 法国",
+        director: "蔡明亮",
+        duration: "116m",
+        radar: "timegaze",
+        tags: ["台北与巴黎", "拨快时钟", "跨洋孤寂"],
+        verse: "宜在夜色降临时拨动表针，感受台北与巴黎两座城市之间七小时的孤独时差。",
+        note: "台北天桥卖表少年把自戴的手表卖给即将飞往巴黎的女孩后，开始偏执地把台北所有时钟拨慢七小时，两座城市的寂寞在静默长镜头中遥相呼应。"
+      },
+      {
+        id: "m48",
+        titleZh: "春江水暖",
+        titleOrig: "Dwelling in the Fuchun Mountains",
+        year: "2019",
+        country: "中国大陆",
+        director: "顾晓刚",
+        duration: "150m",
+        radar: "timegaze",
+        tags: ["富春山水", "四季长卷", "烟火人情"],
+        verse: "宜泡一壶龙井徐徐展开，看富春江畔四季流转里的市井悲欢与长卷诗意。",
+        note: "富阳江畔老母亲寿宴上突发中风，四个儿子轮流照料，镜头如中国山水画卷般沿着江水四季缓缓横移，记录下时代变迁中的普通家庭烟火。"
+      },
+
+      // --- 04. 冷面温柔（12部：海岸静默、荒诞幽默、不期而遇的暖意） ---
+      {
+        id: "m21",
+        titleZh: "枯叶",
+        titleOrig: "Kuolleet lehdet",
+        year: "2023",
+        country: "芬兰",
+        director: "阿基·考里斯马基",
+        duration: "81m",
+        radar: "tenderness",
+        tags: ["冷面爱情", "复古胶片", "底层尊严"],
+        verse: "宜在感到生活冷清时打开，看两个丢了号码的孤独灵魂如何笨拙相爱。",
+        note: "赫尔辛基的超市女工与酗酒工人意外相遇却弄丢了写有电话的纸条，两人在冷峻萧瑟的都市角落里用最寡言的深情对抗孤独。"
+      },
+      {
+        id: "m22",
+        titleZh: "帕特森",
+        titleOrig: "Paterson",
+        year: "2016",
+        country: "美国",
+        director: "吉姆·贾木许",
+        duration: "118m",
+        radar: "tenderness",
+        tags: ["七天日常", "午餐写诗", "极简松弛"],
+        verse: "宜结束忙碌一天后观看，把平淡重复的七天日常过成一首安静的诗。",
+        note: "名叫帕特森的公交司机在帕特森市过着规律的七天：早起、倾听乘客碎语、遛英国斗牛犬、在秘密笔记本上为妻子写下灵光一现的小诗。"
+      },
+      {
+        id: "m23",
+        titleZh: "寒枝雀静",
+        titleOrig: "En duva satt på en gren och funderade på tillvaron",
+        year: "2014",
+        country: "瑞典",
+        director: "罗伊·安德森",
+        duration: "101m",
+        radar: "tenderness",
+        tags: ["油画构图", "北欧冷幽默", "人间浮世绘"],
+        verse: "宜需要一点荒诞笑意时点开，39幅固定油画长镜头道尽人间滑稽与悲悯。",
+        note: "两个推销吸血鬼假牙与笑脸袋的落魄推销员游走于灰绿色调的瑞典街头，39个毫无剪辑的油画式固定镜头串联起荒诞又悲悯的人间百态。"
+      },
+      {
+        id: "m24",
+        titleZh: "没有过去的男人",
+        titleOrig: "Mies vailla menneisyyttä",
+        year: "2002",
+        country: "芬兰",
+        director: "阿基·考里斯马基",
+        duration: "97m",
+        radar: "tenderness",
+        tags: ["码头集装箱", "失忆重启", "滚烫善意"],
+        verse: "宜想要重启心情时观看，失忆男子在码头集装箱里重新学会微笑与爱。",
+        note: "男人抵达赫尔辛基即遭劫重伤失去全部记忆，在码头贫民的收留与救世军女职员的陪伴下，他从零开始搭建起有鲜花与音乐的新生活。"
+      },
+      {
+        id: "m25",
+        titleZh: "神秘列车",
+        titleOrig: "Mystery Train",
+        year: "1989",
+        country: "美国 / 日本",
+        director: "吉姆·贾木许",
+        duration: "110m",
+        radar: "tenderness",
+        tags: ["三线交汇", "疏离酷感"],
+        verse: "宜深夜失眠时搭乘，看三组陌生旅客如何在同一家破旧旅馆被一声枪响连接。",
+        note: "朝圣猫王故居的日本情侣、滞留异乡的意大利寡妇与失恋抢劫的落魄男，三段平行故事在孟菲斯破旧旅馆的清晨被一声枪响巧妙缝合。"
+      },
+      {
+        id: "m26",
+        titleZh: "无手少女",
+        titleOrig: "La jeune fille sans mains",
+        year: "2016",
+        country: "法国",
+        director: "塞巴斯蒂安·劳德巴克",
+        duration: "76m",
+        radar: "tenderness",
+        tags: ["流动水墨", "暗黑童话", "诗意重生"],
+        verse: "宜独自静赏水墨流淌，在极简流动线条里见证残缺灵魂的荒野重生。",
+        note: "改编自格林童话，通篇以寥寥数笔水墨线条勾勒光影流动，讲述被父亲出卖的少女在失去双手后穿越森林、河流并重获新生。"
+      },
+      {
+        id: "m49",
+        titleZh: "勒阿弗尔",
+        titleOrig: "Le Havre",
+        year: "2011",
+        country: "芬兰 / 法国",
+        director: "阿基·考里斯马基",
+        duration: "93m",
+        radar: "tenderness",
+        tags: ["海港童话", "老擦鞋匠", "温柔联手"],
+        verse: "宜在需要相信人性善意时观看，海港街坊的默契谎言暖透整座冬天。",
+        note: "法国港口城市勒阿弗尔的落魄老擦鞋匠，在妻子住院期间意外收留了一名偷渡而来的非洲男孩，整条街的邻居不动声色地联手守护这个秘密。"
+      },
+      {
+        id: "m50",
+        titleZh: "天堂陌影",
+        titleOrig: "Stranger Than Paradise",
+        year: "1984",
+        country: "美国 / 西德",
+        director: "吉姆·贾木许",
+        duration: "89m",
+        radar: "tenderness",
+        tags: ["黑白极简", "黑屏间隔", "漫无目的"],
+        verse: "宜放下所有效率焦虑，陪三个无所事事的年轻人从纽约晃荡到冰封伊利湖。",
+        note: "纽约混日子的匈牙利移民青年被迫接待远道而来的表妹，三个酷爱发呆的年轻人在冬日克利夫兰与佛罗里达海滩之间展开了一场荒诞公路漫游。"
+      },
+      {
+        id: "m51",
+        titleZh: "二楼传来的歌声",
+        titleOrig: "Sånger från andra våningen",
+        year: "2000",
+        country: "瑞典",
+        director: "罗伊·安德森",
+        duration: "98m",
+        radar: "tenderness",
+        tags: ["世纪末寓言", "灰绿美学", "荒诞诗意"],
+        verse: "宜欣赏超现实黑色幽默，看千禧年前夜一座城市如何陷入荒诞静止。",
+        note: "世纪之交的北欧都市陷入莫名大堵车与经济崩溃，烧掉自家家具店的父亲、被写诗逼疯的儿子与满街十字架推销员共同绘出一幅荒诞壁画。"
+      },
+      {
+        id: "m52",
+        titleZh: "希望的另一面",
+        titleOrig: "Toivon tuolla puolen",
+        year: "2017",
+        country: "芬兰",
+        director: "阿基·考里斯马基",
+        duration: "98m",
+        radar: "tenderness",
+        tags: ["奇葩餐馆", "流亡遇上倔强", "冷面暖心"],
+        verse: "宜看一场不动声色的双向救赎，一间门可罗雀的小餐馆盛满人间体面。",
+        note: "刚离婚并买下一间冷清餐馆的芬兰推销员，在后院垃圾箱旁发现偷渡而来的叙利亚青年，两个寡言的男人一起把破餐馆改造成寿司店。"
+      },
+      {
+        id: "m53",
+        titleZh: "咖啡与香烟",
+        titleOrig: "Coffee and Cigarettes",
+        year: "2003",
+        country: "美国",
+        director: "吉姆·贾木许",
+        duration: "95m",
+        radar: "tenderness",
+        tags: ["十一幕短片", "黑白方格桌", "碎语哲学"],
+        verse: "宜手边放一杯咖啡，听十一段发生在黑白方格餐桌旁的无聊又迷人对话。",
+        note: "历时十七年拍成的十一段黑白短片，各路音乐人与怪咖围坐在咖啡桌旁抽烟、喝咖啡、扯闲篇，在尴尬与默契的缝隙里冒出绝妙幽默。"
+      },
+      {
+        id: "m54",
+        titleZh: "站台",
+        titleOrig: "Platform",
+        year: "2000",
+        country: "中国大陆",
+        director: "贾樟柯",
+        duration: "154m",
+        radar: "tenderness",
+        tags: ["文工团十年", "远方火车", "时代风声"],
+        verse: "宜在夜深时聆听远方汽笛，看一群小城文工团青年在十年变迁中奔跑与停驻。",
+        note: "从七十年代末到八十年代末，山西汾阳县文工团的几个年轻人伴着流行歌曲与喇叭裤走向市场化浪潮，最终在平淡烟火中回归各自站台。"
+      },
+
+      // --- 05. 精密迷宫（12部：时间折纸、结构谜题、冷峻脑洞） ---
+      {
+        id: "m27",
+        titleZh: "焦土之城",
+        titleOrig: "Incendies",
+        year: "2010",
+        country: "加拿大 / 法国",
+        director: "丹尼斯·维伦纽瓦",
+        duration: "131m",
+        radar: "labyrinth",
+        tags: ["双线溯源", "宿命拼图", "震撼反转"],
+        verse: "宜保持全神贯注，跟随一封遗嘱逆流而上，直面令人屏息的宿命拼图。",
+        note: "母亲离世后留下两封遗嘱信件，双胞胎姐弟远赴中东战火之地寻找素未谋面的生父与兄长，在层层剥茧中揭开令人屏息的家族宿命。"
+      },
+      {
+        id: "m28",
+        titleZh: "上游颜色",
+        titleOrig: "Upstream Color",
+        year: "2013",
+        country: "美国",
+        director: "肖恩·卡鲁斯",
+        duration: "96m",
+        radar: "labyrinth",
+        tags: ["感官剪辑", "记忆共振", "先锋科幻"],
+        verse: "宜打开敏锐感官，在精密如交响乐的剪辑中打捞两个陌生人的记忆碎片。",
+        note: "女子遭神秘寄生虫催眠窃光积蓄后失去记忆，意外结识有着相同遭遇的男子，两人顺着蓝兰花与养猪场的隐秘生物链拼凑回被盗走的灵魂。"
+      },
+      {
+        id: "m29",
+        titleZh: "机械姬",
+        titleOrig: "Ex Machina",
+        year: "2014",
+        country: "英国",
+        director: "亚历克斯·加兰",
+        duration: "108m",
+        radar: "labyrinth",
+        tags: ["雪山密室", "图灵博弈", "冷峻悬疑"],
+        verse: "宜在极简密闭空间里来一场智性博弈，看七天图灵测试如何反转猎人与猎物。",
+        note: "年轻程序员受邀前往CEO隐居北欧雪山的玻璃庄园，为具备高度智慧的人形机器人进行为期七天的图灵测试，却逐渐分不清谁才是真正的囚徒。"
+      },
+      {
+        id: "m30",
+        titleZh: "前目的地",
+        titleOrig: "Predestination",
+        year: "2014",
+        country: "澳大利亚",
+        director: "迈克尔·斯派瑞",
+        duration: "97m",
+        radar: "labyrinth",
+        tags: ["时间闭环", "酒馆独白", "精密怀表"],
+        verse: "宜喜欢严密闭环时开启，酒馆里每一句漫不经心的独白都是时间伏笔。",
+        note: "时空特工化身酒保倾听一位神秘客人的曲折生平，随着小提琴盒里的秘密逐层展开，所有人物命运严丝合缝地扣成一枚无懈可击的衔尾蛇闭环。"
+      },
+      {
+        id: "m31",
+        titleZh: "降临",
+        titleOrig: "Arrival",
+        year: "2016",
+        country: "美国",
+        director: "丹尼斯·维伦纽瓦",
+        duration: "116m",
+        radar: "labyrinth",
+        tags: ["外星语言学", "非线性时间", "诗意科幻"],
+        verse: "宜静思时间本质，看一圈水墨环形文字如何打破线性记忆的牢笼。",
+        note: "十二艘神秘巨舰降临地球，语言学家受命破译外星人水墨般的环形文字，却在掌握这门语言的过程中获得了预见整个人生轨迹的能力。"
+      },
+      {
+        id: "m32",
+        titleZh: "彗星来的那一夜",
+        titleOrig: "Coherence",
+        year: "2013",
+        country: "美国 / 英国",
+        director: "詹姆斯·沃德·布柯特",
+        duration: "89m",
+        radar: "labyrinth",
+        tags: ["平行宇宙", "停电晚宴", "低成本神作"],
+        verse: "宜夜晚关灯推理，一场停电晚宴如何在平行宇宙的裂缝中变成烧脑修罗场。",
+        note: "彗星划过夜空的夜晚，八位老友聚餐时遭遇全城停电，街对面却亮着一栋一模一样的房子，荧光棒颜色与门外黑夜揭开了平行宇宙的惊悚裂缝。"
+      },
+      {
+        id: "m55",
+        titleZh: "雷管",
+        titleOrig: "Primer",
+        year: "2004",
+        country: "美国",
+        director: "肖恩·卡鲁斯",
+        duration: "77m",
+        radar: "labyrinth",
+        tags: ["车库时间机器", "硬核因果", "极客迷宫"],
+        verse: "宜拿出纸笔绘制时间轴，看七千美元拍出的最硬核时间旅行悖论迷宫。",
+        note: "两位工程师在自家车库组装一台减重装置时意外造出时间机器，随着他们不断回到几个小时前套利与修正决定，时间线分裂成令人头皮发麻的迷宫。"
+      },
+      {
+        id: "m56",
+        titleZh: "双生",
+        titleOrig: "Enemy",
+        year: "2013",
+        country: "加拿大 / 西班牙",
+        director: "丹尼斯·维伦纽瓦",
+        duration: "91m",
+        radar: "labyrinth",
+        tags: ["黄昏迷城", "潜意识镜像", "暗喻解谜"],
+        verse: "宜在黄昏昏黄光线中潜入潜意识深渊，与另一个一模一样的自己正面相逢。",
+        note: "沉闷的历史教授在租来的碟片里瞥见一个与自己长得分毫不差的龙套演员，执意追踪之下，两人的生活与欲望在潜意识蛛网中诡异交融。"
+      },
+      {
+        id: "m57",
+        titleZh: "两生花",
+        titleOrig: "La Double Vie de Véronique",
+        year: "1991",
+        country: "法国 / 波兰",
+        director: "克日什托夫·基耶斯洛夫斯基",
+        duration: "98m",
+        radar: "labyrinth",
+        tags: ["琥珀滤镜", "灵魂感应", "双城镜像"],
+        verse: "宜在微雨黄昏聆听女高音独唱，感受千里之外另一个自己的隐秘心跳。",
+        note: "波兰的维罗妮卡与巴黎的维罗妮卡拥有同一张面孔与同样的心脏隐疾，素未谋面的两人在琥珀色光影与鞋带、玻璃球线索中感应着彼此的命运。"
+      },
+      {
+        id: "m58",
+        titleZh: "恐怖游轮",
+        titleOrig: "Triangle",
+        year: "2009",
+        country: "英国 / 澳大利亚",
+        director: "克里斯托弗·史密斯",
+        duration: "99m",
+        radar: "labyrinth",
+        tags: ["西西弗斯循环", "幽灵客轮", "母爱执念"],
+        verse: "宜顺着甲板上的每处细节回溯，看一艘幽灵客轮如何困住无法放手的执念。",
+        note: "出海游玩的单亲妈妈遭遇风暴登上神秘邮轮，空荡甲板上散落的钥匙与血迹逐渐揭示出，她早已陷入一场周而复始的西西弗斯式时间循环。"
+      },
+      {
+        id: "m59",
+        titleZh: "时空罪恶",
+        titleOrig: "Los cronocrímenes",
+        year: "2007",
+        country: "西班牙",
+        director: "那奇欧·维加隆多",
+        duration: "92m",
+        radar: "labyrinth",
+        tags: ["望远镜伏笔", "一小时闭环", "精巧小成本"],
+        verse: "宜看一场毫不拖泥带水的精密连锁反应，每个微小的补救都是既定因果。",
+        note: "中年男子用望远镜窥见树林里的神秘女子后遭蒙面人袭击，逃入山顶实验室机器却意外回到一小时前，所有惊悚巧合竟全是他亲手布下的因果。"
+      },
+      {
+        id: "m60",
+        titleZh: "湮灭",
+        titleOrig: "Annihilation",
+        year: "2018",
+        country: "美国 / 英国",
+        director: "亚历克斯·加兰",
+        duration: "115m",
+        radar: "labyrinth",
+        tags: ["闪光禁区", "基因折射", "克苏鲁美学"],
+        verse: "宜在寂静深夜踏入迷雾边界，看棱镜般的生物禁区如何折射人心与记忆。",
+        note: "五名女科学家组成科考队深入神秘彩光笼罩的“闪光”禁区，随着时间流逝与DNA开始相互折射变异，她们在灯塔深处直面自毁与重生的镜像。"
+      }
+    ];
+
+    /**
+     * ==========================================================================
+     * 2. 本地状态持久化管理 (localStorage) + 洗牌队列防短时重复
+     * ==========================================================================
+     */
+    const STORAGE_KEYS = {
+      CUSTOM_MOVIES: "cine_lottery_custom_v3",
+      SEEN_IDS: "cine_lottery_seen_v3",
+      WANT_IDS: "cine_lottery_want_v3"
+    };
+
+    const state = {
+      currentRadar: "all",
+      currentMovieId: null,
+      customMovies: [],
+      seenIds: new Set(),
+      wantIds: new Set(),
+      historyStack: [],
+      recentShownIds: [],
+      walletTab: "want"
+    };
+
+    function loadState() {
+      try {
+        const customRaw = localStorage.getItem(STORAGE_KEYS.CUSTOM_MOVIES);
+        const seenRaw = localStorage.getItem(STORAGE_KEYS.SEEN_IDS);
+        const wantRaw = localStorage.getItem(STORAGE_KEYS.WANT_IDS);
+        state.customMovies = customRaw ? JSON.parse(customRaw) : [];
+        state.seenIds = new Set(seenRaw ? JSON.parse(seenRaw) : []);
+        state.wantIds = new Set(wantRaw ? JSON.parse(wantRaw) : []);
+      } catch (e) {
+        state.customMovies = [];
+        state.seenIds = new Set();
+        state.wantIds = new Set();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_MOVIES, JSON.stringify(state.customMovies));
+        localStorage.setItem(STORAGE_KEYS.SEEN_IDS, JSON.stringify([...state.seenIds]));
+        localStorage.setItem(STORAGE_KEYS.WANT_IDS, JSON.stringify([...state.wantIds]));
+      } catch (e) {
+        // Ignore storage quota errors in restricted sandboxes
+      }
+    }
+
+    function getAllMovies() {
+      return [...state.customMovies, ...DEFAULT_MOVIES];
+    }
+
+    function getAvailableMovies(radarKey) {
+      return getAllMovies().filter(m => {
+        if (state.seenIds.has(m.id)) return false;
+        if (radarKey && radarKey !== "all" && m.radar !== radarKey) return false;
+        return true;
+      });
+    }
+
+    /**
+     * ==========================================================================
+     * 3. 极简黑白艺术线条插画库 (对应五大心境签筒，不暴露任何导演信息)
+     * ==========================================================================
+     */
+    function getRadarIllustrationSVG(radar) {
+      const svgs = {
+        // 微风漫谈：16mm 胶片卷轴与夏风波纹
+        breeze: `
+          <svg width="210" height="80" viewBox="0 0 210 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="72" cy="30" r="15" stroke="#18181B" stroke-width="1.2"/>
+            <circle cx="72" cy="30" r="3.5" stroke="#18181B" stroke-width="1.1"/>
+            <line x1="72" y1="15" x2="72" y2="26.5" stroke="#18181B" stroke-width="1"/>
+            <line x1="59" y1="37.5" x2="69" y2="32" stroke="#18181B" stroke-width="1"/>
+            <line x1="85" y1="37.5" x2="75" y2="32" stroke="#18181B" stroke-width="1"/>
+            <circle cx="108" cy="32" r="12" stroke="#18181B" stroke-width="1.2"/>
+            <circle cx="108" cy="32" r="3" stroke="#18181B" stroke-width="1.1"/>
+            <path d="M124 27C134 23 144 31 156 26" stroke="#71717A" stroke-width="1" stroke-linecap="round"/>
+            <path d="M124 35C136 31 146 39 160 34" stroke="#71717A" stroke-width="1" stroke-linecap="round"/>
+            <line x1="56" y1="62" x2="154" y2="62" stroke="#18181B" stroke-width="1.1"/>
+          </svg>`,
+        // 静水深流：窗棂、弯月与胶片画幅
+        stillwater: `
+          <svg width="210" height="80" viewBox="0 0 210 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="52" y="16" width="106" height="48" rx="2" stroke="#18181B" stroke-width="1.2"/>
+            <line x1="52" y1="23" x2="158" y2="23" stroke="#18181B" stroke-width="0.9"/>
+            <line x1="52" y1="57" x2="158" y2="57" stroke="#18181B" stroke-width="0.9"/>
+            <rect x="83" y="23" width="44" height="34" stroke="#18181B" stroke-width="1.1"/>
+            <path d="M112 31C109 32 108 35.5 109.5 38C111 40.5 114.5 41 116.5 39C113.5 39.5 111.5 37 112 31Z" stroke="#18181B" stroke-width="1"/>
+            <path d="M87 49C96 44 105 44 123 49" stroke="#18181B" stroke-width="1"/>
+            <line x1="62" y1="19.5" x2="66" y2="19.5" stroke="#18181B" stroke-width="1.3"/>
+            <line x1="74" y1="19.5" x2="78" y2="19.5" stroke="#18181B" stroke-width="1.3"/>
+            <line x1="132" y1="19.5" x2="136" y2="19.5" stroke="#18181B" stroke-width="1.3"/>
+            <line x1="144" y1="19.5" x2="148" y2="19.5" stroke="#18181B" stroke-width="1.3"/>
+            <line x1="62" y1="60.5" x2="66" y2="60.5" stroke="#18181B" stroke-width="1.3"/>
+            <line x1="74" y1="60.5" x2="78" y2="60.5" stroke="#18181B" stroke-width="1.3"/>
+            <line x1="132" y1="60.5" x2="136" y2="60.5" stroke="#18181B" stroke-width="1.3"/>
+            <line x1="144" y1="60.5" x2="148" y2="60.5" stroke="#18181B" stroke-width="1.3"/>
+          </svg>`,
+        // 时间凝视：场记板与时间刻度
+        timegaze: `
+          <svg width="210" height="80" viewBox="0 0 210 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="74" y="30" width="62" height="36" rx="2" stroke="#18181B" stroke-width="1.2"/>
+            <path d="M74 30L134 18L136 25L76 37L74 30Z" stroke="#18181B" stroke-width="1.2"/>
+            <line x1="86" y1="28" x2="90" y2="34" stroke="#18181B" stroke-width="1.2"/>
+            <line x1="102" y1="25" x2="106" y2="31" stroke="#18181B" stroke-width="1.2"/>
+            <line x1="118" y1="22" x2="122" y2="28" stroke="#18181B" stroke-width="1.2"/>
+            <line x1="82" y1="44" x2="128" y2="44" stroke="#71717A" stroke-width="0.9"/>
+            <line x1="82" y1="52" x2="114" y2="52" stroke="#71717A" stroke-width="0.9"/>
+          </svg>`,
+        // 冷面温柔：海平线取景框与孤星
+        tenderness: `
+          <svg width="210" height="80" viewBox="0 0 210 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M62 22V16H70" stroke="#18181B" stroke-width="1.2"/>
+            <path d="M148 22V16H140" stroke="#18181B" stroke-width="1.2"/>
+            <path d="M62 58V64H70" stroke="#18181B" stroke-width="1.2"/>
+            <path d="M148 58V64H140" stroke="#18181B" stroke-width="1.2"/>
+            <line x1="72" y1="43" x2="138" y2="43" stroke="#18181B" stroke-width="1.1"/>
+            <path d="M76 49C88 47 98 50 110 48C120 46 128 49 134 48" stroke="#71717A" stroke-width="0.9"/>
+            <circle cx="105" cy="39" r="1.5" fill="#18181B"/>
+          </svg>`,
+        // 精密迷宫：光学镜头光圈与同心时间环
+        labyrinth: `
+          <svg width="210" height="80" viewBox="0 0 210 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="105" cy="40" r="23" stroke="#18181B" stroke-width="1.2"/>
+            <circle cx="105" cy="40" r="14" stroke="#18181B" stroke-width="0.9" stroke-dasharray="2 2"/>
+            <polygon points="105,30 114,35 114,45 105,50 96,45 96,35" stroke="#18181B" stroke-width="1.1"/>
+            <line x1="105" y1="17" x2="114" y2="35" stroke="#71717A" stroke-width="0.8"/>
+            <line x1="125" y1="29" x2="114" y2="45" stroke="#71717A" stroke-width="0.8"/>
+            <line x1="125" y1="51" x2="105" y2="50" stroke="#71717A" stroke-width="0.8"/>
+            <line x1="105" y1="63" x2="96" y2="45" stroke="#71717A" stroke-width="0.8"/>
+            <line x1="85" y1="51" x2="96" y2="35" stroke="#71717A" stroke-width="0.8"/>
+            <line x1="85" y1="29" x2="105" y2="30" stroke="#71717A" stroke-width="0.8"/>
+          </svg>`
+      };
+      return svgs[radar] || svgs.breeze;
+    }
+
+    /**
+     * ==========================================================================
+     * 4. 核心抽签引擎与 DOM 渲染
+     * ==========================================================================
+     */
+    const stageArea = document.getElementById("stageArea");
+    const wantCountBadge = document.getElementById("wantCountBadge");
+    const poolStatusText = document.getElementById("poolStatusText");
+    const btnUndo = document.getElementById("btnUndo");
+
+    function escapeHTML(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function pickNextMovie(excludeId = null, useDealAnimation = false) {
+      const pool = getAvailableMovies(state.currentRadar);
+      if (pool.length === 0) {
+        state.currentMovieId = null;
+        renderCard(false);
+        return;
+      }
+      if (pool.length === 1) {
+        state.currentMovieId = pool[0].id;
+        renderCard(useDealAnimation);
+        return;
+      }
+
+      // 优先从本轮还没展示过的影片里抽取，避免刚跳过很快又抽到同一部
+      const maxRecent = Math.max(1, Math.min(pool.length - 1, Math.floor(pool.length * 0.65)));
+      const recentSet = new Set(state.recentShownIds.slice(-maxRecent));
+      let candidates = pool.filter(m => m.id !== excludeId && !recentSet.has(m.id));
+      if (candidates.length === 0) {
+        candidates = excludeId ? pool.filter(m => m.id !== excludeId) : pool;
+      }
+
+      const randomIndex = Math.floor(Math.random() * candidates.length);
+      const chosen = candidates[randomIndex];
+      state.currentMovieId = chosen.id;
+      state.recentShownIds.push(chosen.id);
+      if (state.recentShownIds.length > 40) {
+        state.recentShownIds.shift();
+      }
+      renderCard(useDealAnimation);
+    }
+
+    function updateCounters() {
+      wantCountBadge.textContent = state.wantIds.size;
+      const remaining = getAvailableMovies(state.currentRadar).length;
+      const moodName = state.currentRadar === "all" ? "全部签筒" : MOOD_META[state.currentRadar].label;
+      poolStatusText.textContent = `${moodName} · 尚余 ${remaining} 签 · 左右划动切签`;
+      btnUndo.disabled = state.historyStack.length === 0;
+    }
+    function renderCard(useDealAnimation = false) {
+      updateCounters();
+      const allMovies = getAllMovies();
+      const movie = allMovies.find(m => m.id === state.currentMovieId);
+
+      if (!movie) {
+        stageArea.innerHTML = `
+          <div class="empty-state">
+            <h3>此签筒的签票已尽数抽完</h3>
+            <p>当前心境签筒下的影片已全部标记看过或筛选完毕。你可以切换其他签筒，或前往「私人票夹 · 已看屏蔽」恢复重温。</p>
+            <button class="icon-pill-btn" onclick="switchRadar('all')" style="height:38px; padding:0 18px; background:#18181B; color:#fff;">
+              回到全部签筒
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const isWanted = state.wantIds.has(movie.id);
+      const moodInfo = MOOD_META[movie.radar] || { label: "私藏签", signRank: "上上签" };
+      const doubanUrl = `https://m.douban.com/search/?query=${encodeURIComponent(movie.titleZh)}`;
+      const movieIndex = allMovies.findIndex(m => m.id === movie.id) + 1;
+      const paddedIndex = String(movieIndex).padStart(3, "0");
+      const paddedTotal = String(allMovies.length).padStart(2, "0");
+      const serialCode = `NO. ${paddedIndex} / ${paddedTotal}`;
+      const tagsHtml = (movie.tags && movie.tags.length > 0)
+        ? `<div class="vibe-tags-row">${movie.tags.map(t => `<span class="vibe-tag"># ${escapeHTML(t)}</span>`).join("")}</div>`
+        : "";
+
+      stageArea.innerHTML = `
+        <div class="ticket-stack-shadow">
+          <article class="ticket-card${useDealAnimation ? " is-entering" : ""}" id="activeTicketCard">
+            <div class="swipe-stamp want" id="stampWant">收进票夹</div>
+            <div class="swipe-stamp skip" id="stampSkip">换一签</div>
+
+            <div class="ticket-top">
+              <div class="ticket-meta-row">
+                <span class="radar-tag-pill">${escapeHTML(moodInfo.signRank)} · ${escapeHTML(moodInfo.label)}${isWanted ? " · 已藏" : ""}</span>
+                <span class="ticket-serial">${escapeHTML(serialCode)}</span>
+              </div>
+
+              <div class="illustration-box">
+                ${getRadarIllustrationSVG(movie.radar)}
+                <span class="illustration-caption">ARCHIVAL PRINT · 35MM</span>
+              </div>
+
+              <h2 class="movie-title-zh">${escapeHTML(movie.titleZh)}</h2>
+              ${movie.titleOrig ? `<div class="movie-title-orig">${escapeHTML(movie.titleOrig)}</div>` : ""}
+
+              <div class="movie-credits">
+                <span>${escapeHTML(movie.year)}</span>
+                <span class="credit-dot">·</span>
+                <span>${escapeHTML(movie.country)}</span>
+                ${movie.director ? `<span class="credit-dot">·</span><span>${escapeHTML(movie.director)}</span>` : ""}
+                ${movie.duration ? `<span class="credit-dot">·</span><span>${escapeHTML(movie.duration)}</span>` : ""}
+              </div>
+
+              ${tagsHtml}
+            </div>
+
+            <div class="ticket-perforation">
+              <div class="perforation-line"></div>
+            </div>
+
+            <div class="ticket-bottom">
+              <div class="divination-verse">${escapeHTML(movie.verse || "宜顺应此刻心境，独享一段安静银幕时光。")}</div>
+              <div class="synopsis-block">
+                <span class="synopsis-label">SYNOPSIS · 剧情简介</span>
+                <p class="curator-note">${escapeHTML(movie.note)}</p>
+              </div>
+
+              <div class="ticket-tools-row">
+                <button class="tool-mini-btn" id="btnCopyTitle">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>复制片名去搜</span>
+                </button>
+                <a class="tool-mini-btn" href="${doubanUrl}" target="_blank" rel="noopener noreferrer">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <span>豆瓣条目</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      `;
+
+      // 绑定卡片内按钮事件
+      const btnCopyTitle = document.getElementById("btnCopyTitle");
+      if (btnCopyTitle) {
+        btnCopyTitle.addEventListener("click", (e) => {
+          e.stopPropagation();
+          copyToClipboard(movie.titleZh, `已复制片名「${movie.titleZh}」`);
+        });
+      }
+
+      // 绑定顺滑手势滑动（同时兼容触摸与鼠标拖拽）
+      bindCardSwipe(document.getElementById("activeTicketCard"));
+    }
+
+    /**
+     * ==========================================================================
+     * 5. 丝滑手势交互（兼容触摸 & 鼠标拖拽 + 快速惯性轻甩切签）
+     * ==========================================================================
+     */
+    function bindCardSwipe(card) {
+      if (!card) return;
+      let startX = 0;
+      let startY = 0;
+      let startTime = 0;
+      let deltaX = 0;
+      let isHorizontalSwipe = null;
+      let isPointerDown = false;
+
+      const stampWant = card.querySelector("#stampWant");
+      const stampSkip = card.querySelector("#stampSkip");
+
+      function onDragStart(clientX, clientY) {
+        startX = clientX;
+        startY = clientY;
+        startTime = Date.now();
+        deltaX = 0;
+        isHorizontalSwipe = null;
+        isPointerDown = true;
+        card.classList.remove("is-entering");
+        card.classList.add("is-dragging");
+      }
+
+      function onDragMove(clientX, clientY) {
+        if (!isPointerDown) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+
+        if (isHorizontalSwipe === null) {
+          if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+            isHorizontalSwipe = Math.abs(dx) > Math.abs(dy);
+          }
+        }
+
+        if (!isHorizontalSwipe) return;
+
+        deltaX = dx;
+        const rotate = dx * 0.032;
+        card.style.transform = `translate3d(${dx}px, 0, 0) rotate(${rotate}deg)`;
+
+        const progress = Math.min(Math.abs(dx) / 70, 1);
+        if (dx > 12) {
+          stampWant.style.opacity = progress;
+          stampSkip.style.opacity = 0;
+        } else if (dx < -12) {
+          stampSkip.style.opacity = progress;
+          stampWant.style.opacity = 0;
+        } else {
+          stampWant.style.opacity = 0;
+          stampSkip.style.opacity = 0;
+        }
+      }
+
+      function onDragEnd() {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        card.classList.remove("is-dragging");
+
+        const elapsed = Math.max(1, Date.now() - startTime);
+        const velocity = Math.abs(deltaX) / elapsed;
+        // 支持慢速拖过 62px 或快速轻甩（velocity > 0.45 且位移 > 32px）
+        const isTriggered = isHorizontalSwipe && (Math.abs(deltaX) > 62 || (velocity > 0.45 && Math.abs(deltaX) > 32));
+
+        if (isTriggered && deltaX > 0) {
+          card.style.transform = "translate3d(118%, 8px, 0) rotate(7deg)";
+          card.style.opacity = "0";
+          setTimeout(() => handleWantCurrent(true), 170);
+        } else if (isTriggered && deltaX < 0) {
+          card.style.transform = "translate3d(-118%, 8px, 0) rotate(-7deg)";
+          card.style.opacity = "0";
+          setTimeout(() => handleSkipCurrent(true), 170);
+        } else {
+          card.style.transform = "";
+          if (stampWant) stampWant.style.opacity = 0;
+          if (stampSkip) stampSkip.style.opacity = 0;
+        }
+      }
+
+      // 移动端触摸
+      card.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        onDragStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      card.addEventListener("touchmove", (e) => {
+        if (e.touches.length !== 1) return;
+        onDragMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      card.addEventListener("touchend", onDragEnd);
+      card.addEventListener("touchcancel", onDragEnd);
+
+      // 桌面端鼠标拖拽
+      card.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button, a")) return;
+        onDragStart(e.clientX, e.clientY);
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isPointerDown) return;
+        onDragMove(e.clientX, e.clientY);
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!isPointerDown) return;
+        onDragEnd();
+      });
+    }
+
+    /**
+     * ==========================================================================
+     * 6. 核心业务动作：看过屏蔽 / 摇一签 / 收进想看 / 撤回
+     * ==========================================================================
+     */
+    function animateAndTransition(direction, callback) {
+      const card = document.getElementById("activeTicketCard");
+      if (!card) {
+        callback();
+        return;
+      }
+      card.classList.remove("is-entering");
+      const xOffset = direction === "right" ? "115%" : "-115%";
+      const rot = direction === "right" ? "6deg" : "-6deg";
+      card.style.transform = `translate3d(${xOffset}, 6px, 0) rotate(${rot})`;
+      card.style.opacity = "0";
+      setTimeout(callback, 175);
+    }
+
+    function handleSeenCurrent() {
+      if (!state.currentMovieId) return;
+      const id = state.currentMovieId;
+      animateAndTransition("left", () => {
+        state.seenIds.add(id);
+        state.wantIds.delete(id);
+        state.historyStack.push({ type: "seen", movieId: id });
+        saveState();
+        showToast("已封存看过，往后不再重复抽到");
+        pickNextMovie(id, true);
+      });
+    }
+
+    function handleSkipCurrent(fromSwipe = false) {
+      if (!state.currentMovieId) return;
+      const id = state.currentMovieId;
+      const exec = () => {
+        state.historyStack.push({ type: "skip", movieId: id });
+        updateCounters();
+        pickNextMovie(id, true);
+      };
+      if (fromSwipe) {
+        exec();
+      } else {
+        const card = document.getElementById("activeTicketCard");
+        if (card) {
+          card.classList.remove("is-entering");
+          card.classList.add("is-shuffling-out");
+          setTimeout(exec, 175);
+        } else {
+          exec();
+        }
+      }
+    }
+
+    function handleWantCurrent(fromSwipe = false) {
+      if (!state.currentMovieId) return;
+      const id = state.currentMovieId;
+      const exec = () => {
+        state.wantIds.add(id);
+        state.historyStack.push({ type: "want", movieId: id });
+        saveState();
+        showToast("已收入「私人票夹 · 想看清单」");
+        pickNextMovie(id, true);
+      };
+      if (fromSwipe) exec();
+      else animateAndTransition("right", exec);
+    }
+
+    function handleUndo() {
+      if (state.historyStack.length === 0) return;
+      const last = state.historyStack.pop();
+      if (last.type === "seen") {
+        state.seenIds.delete(last.movieId);
+        saveState();
+      } else if (last.type === "want") {
+        state.wantIds.delete(last.movieId);
+        saveState();
+      }
+      state.currentMovieId = last.movieId;
+      renderCard(true);
+      showToast("已撤回上一张签票");
+    }
+
+    function switchRadar(radarKey) {
+      state.currentRadar = radarKey;
+      document.querySelectorAll(".radar-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.radar === radarKey);
+      });
+      pickNextMovie(null, true);
+    }
+
+    /**
+     * ==========================================================================
+     * 7. 抽屉交互：私人票夹 / 录入私藏
+     * ==========================================================================
+     */
+    const backdrop = document.getElementById("drawerBackdrop");
+    const walletDrawer = document.getElementById("walletDrawer");
+    const addDrawer = document.getElementById("addDrawer");
+
+    function openDrawer(drawerEl) {
+      closeAllDrawers();
+      backdrop.classList.add("open");
+      drawerEl.classList.add("open");
+      drawerEl.setAttribute("aria-hidden", "false");
+    }
+
+    function closeAllDrawers() {
+      backdrop.classList.remove("open");
+      [walletDrawer, addDrawer].forEach(d => {
+        d.classList.remove("open");
+        d.setAttribute("aria-hidden", "true");
+      });
+    }
+
+    backdrop.addEventListener("click", closeAllDrawers);
+    document.querySelectorAll("[data-close-drawer]").forEach(btn => {
+      btn.addEventListener("click", closeAllDrawers);
+    });
+
+    // 渲染票夹列表
+    function renderWalletList() {
+      const container = document.getElementById("walletListContainer");
+      const tabWantNum = document.getElementById("tabWantNum");
+      const tabSeenNum = document.getElementById("tabSeenNum");
+      const allMovies = getAllMovies();
+
+      tabWantNum.textContent = state.wantIds.size;
+      tabSeenNum.textContent = state.seenIds.size;
+
+      const targetSet = state.walletTab === "want" ? state.wantIds : state.seenIds;
+      const list = allMovies.filter(m => targetSet.has(m.id));
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding: 38px 12px; color: var(--text-muted); font-size: 13px;">
+            ${state.walletTab === "want" ? "票夹里还没有收藏想看的电影，向右滑动签票即可收入。" : "还没有标记过已看屏蔽的电影。"}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(m => {
+        const moodLabel = (MOOD_META[m.radar] && MOOD_META[m.radar].label) || "私藏签";
+        return `
+        <div class="saved-item">
+          <div class="saved-info">
+            <h4>${escapeHTML(m.titleZh)}</h4>
+            <p>${escapeHTML(m.year)} · ${escapeHTML(m.country)}${m.director ? ` · ${escapeHTML(m.director)}` : ""} · ${escapeHTML(moodLabel)}</p>
+          </div>
+          <div class="saved-actions">
+            <button class="mini-chip-btn" onclick="copyToClipboard('${escapeHTML(m.titleZh)}', '已复制「${escapeHTML(m.titleZh)}」')">复制</button>
+            ${state.walletTab === "want"
+              ? `<button class="mini-chip-btn" onclick="markWalletMovieSeen('${m.id}')">已看</button>
+                 <button class="mini-chip-btn" onclick="removeWalletMovie('${m.id}')">移除</button>`
+              : `<button class="mini-chip-btn" onclick="restoreSeenMovie('${m.id}')">恢复抽签</button>`
+            }
+          </div>
+        </div>
+      `;}).join("");
+    }
+
+    window.markWalletMovieSeen = function(id) {
+      state.wantIds.delete(id);
+      state.seenIds.add(id);
+      saveState();
+      updateCounters();
+      renderWalletList();
+      if (state.currentMovieId === id) pickNextMovie(id);
+      showToast("已移入看过屏蔽列表");
+    };
+
+    window.removeWalletMovie = function(id) {
+      state.wantIds.delete(id);
+      saveState();
+      updateCounters();
+      renderWalletList();
+      if (state.currentMovieId === id) renderCard();
+    };
+
+    window.restoreSeenMovie = function(id) {
+      state.seenIds.delete(id);
+      saveState();
+      updateCounters();
+      renderWalletList();
+      if (!state.currentMovieId) pickNextMovie();
+      showToast("已恢复到可抽取片库");
+    };
+
+    // 票夹顶部 Tab 切换
+    document.querySelectorAll("[data-wallet-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.walletTab = btn.dataset.walletTab;
+        document.querySelectorAll("[data-wallet-tab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderWalletList();
+      });
+    });
+
+    // 录入新片表单提交
+    document.getElementById("addMovieForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleZh = document.getElementById("inputTitleZh").value.trim();
+      const director = document.getElementById("inputDirector").value.trim();
+      const yearCountry = document.getElementById("inputYearCountry").value.trim() || "年份未知";
+      const radar = document.getElementById("inputRadar").value;
+      const note = document.getElementById("inputNote").value.trim() || "私人手工收录的宝藏冷门佳片。";
+      const rawTags = document.getElementById("inputTags").value.trim();
+      const tags = rawTags ? rawTags.split(/[\s,，、#]+/).filter(Boolean).slice(0, 3) : ["私人珍藏", "独立选片"];
+
+      if (!titleZh) return;
+
+      const parts = yearCountry.split(/[·/／\s]+/);
+      const year = parts[0] || "2024";
+      const country = parts.slice(1).join(" / ") || "独立制片";
+
+      const newMovie = {
+        id: "c" + Date.now().toString().slice(-5),
+        titleZh,
+        titleOrig: "",
+        year,
+        country,
+        director,
+        duration: "",
+        radar,
+        tags,
+        pairing: "适配时刻：私藏清单 · 挑一个不被打扰的夜晚打开",
+        verse: "宜顺应此刻心境，拆开这枚亲手埋下的私人影像胶囊。",
+        note
+      };
+
+      state.customMovies.unshift(newMovie);
+      saveState();
+      e.target.reset();
+      closeAllDrawers();
+      state.currentRadar = radar;
+      document.querySelectorAll(".radar-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.radar === radar);
+      });
+      state.currentMovieId = newMovie.id;
+      renderCard();
+      showToast(`已印制《${titleZh}》新签票`);
+    });
+
+    /**
+     * ==========================================================================
+     * 8. 剪贴板兼容工具（适配微信内置浏览器与 iFrame） & Toast 提示
+     * ==========================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toastPill");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 1900);
+    }
+
+    window.copyToClipboard = function(text, successMsg = "已复制到剪贴板") {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.top = "-9999px";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (err) {
+        showToast("复制失败，请手动长按选择");
+      }
+      document.body.removeChild(textarea);
+    };
+
+    /**
+     * ==========================================================================
+     * 9. 事件绑定与初始化启动
+     * ==========================================================================
+     */
+    document.getElementById("radarNav").addEventListener("click", (e) => {
+      const tab = e.target.closest(".radar-tab");
+      if (!tab) return;
+      switchRadar(tab.dataset.radar);
+    });
+
+    document.getElementById("btnSeen").addEventListener("click", handleSeenCurrent);
+    document.getElementById("btnNext").addEventListener("click", () => handleSkipCurrent(false));
+    document.getElementById("btnWant").addEventListener("click", () => handleWantCurrent(false));
+    document.getElementById("btnUndo").addEventListener("click", handleUndo);
+
+    document.getElementById("btnOpenWallet").addEventListener("click", () => {
+      renderWalletList();
+      openDrawer(walletDrawer);
+    });
+
+    document.getElementById("btnOpenAdd").addEventListener("click", () => {
+      openDrawer(addDrawer);
+    });
+
+    // 桌面端键盘快捷键支持（← 换一签 / → 收入票夹 / 空格 再摇一签）
+    document.addEventListener("keydown", (e) => {
+      if (e.target.closest("input, textarea, select")) return;
+      if (backdrop.classList.contains("open")) {
+        if (e.key === "Escape") closeAllDrawers();
+        return;
+      }
+      if (e.key === "ArrowLeft" || e.key === " ") {
+        e.preventDefault();
+        handleSkipCurrent(false);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleWantCurrent(false);
+      }
+    });
+
+    // 启动初始化
+    loadState();
+    pickNextMovie(null, true);
+  </script>
+</body>
+</html>
