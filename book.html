@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>合书复述 · 极简自测卡</title>
+  <style>
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-paper: #FAF9F6;
+      --bg-subtle: #F4F4F5;
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+      --border-hairline: #E4E4E7;
+      --accent-bookmark: #1E3A2F;
+      --accent-weak: #B91C1C;
+      --shadow-card: 0 14px 34px -10px rgba(24, 24, 27, 0.07), 0 2px 6px -1px rgba(24, 24, 27, 0.03);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease-crisp: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      margin: 0 auto;
+      padding-top: env(safe-area-inset-top, 10px);
+      padding-bottom: env(safe-area-inset-bottom, 12px);
+      background: var(--bg-page);
+    }
+
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-paper);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-crisp), background 0.14s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+      background: var(--bg-subtle);
+    }
+
+    .pill-btn.primary {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 5px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .filter-nav-wrap {
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-paper);
+      flex-shrink: 0;
+    }
+
+    .filter-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 16px;
+      scrollbar-width: none;
+    }
+
+    .filter-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-tab {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-tab.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .stage-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 20px;
+      min-height: 0;
+    }
+
+    .recall-card {
+      width: 100%;
+      height: 100%;
+      max-height: 460px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @keyframes cardDealIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .recall-card.is-entering {
+      animation: cardDealIn 0.22s var(--ease-crisp) forwards;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .book-badge {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      padding: 3px 9px;
+      border-radius: 6px;
+      max-width: 68%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .status-pill.weak {
+      background: #FEF2F2;
+      color: var(--accent-weak);
+    }
+
+    .status-pill.mastered {
+      background: #F0FDF4;
+      color: var(--accent-bookmark);
+    }
+
+    /* 问题区域 */
+    .question-zone {
+      flex-shrink: 0;
+      padding-bottom: 18px;
+      border-bottom: 1.5px dashed #D6D3CB;
+    }
+
+    .zone-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .question-text {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    /* 答案折叠/展开区 */
+    .answer-zone {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-top: 18px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .reveal-mask {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #FFFFFF;
+      border: 1px dashed #D4D4D8;
+      border-radius: 14px;
+      padding: 20px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .reveal-mask:active {
+      background: var(--bg-subtle);
+      border-color: var(--text-primary);
+    }
+
+    .reveal-mask-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .reveal-mask-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .answer-content {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .answer-content.revealed {
+      display: flex;
+    }
+
+    .answer-text {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+    }
+
+    .bottom-dock {
+      padding: 8px 20px 6px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-page);
+      flex-shrink: 0;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 8px;
+      background: var(--bg-paper);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .dock-btn {
+      height: 42px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-crisp), background 0.14s ease;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.96);
+    }
+
+    .dock-btn.btn-weak {
+      color: var(--accent-weak);
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+
+    .dock-btn.btn-next {
+      color: var(--text-primary);
+      background: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    .dock-btn.btn-mastered {
+      color: var(--accent-bookmark);
+      background: #F0FDF4;
+      border-color: #BBF7D0;
+    }
+
+    .dock-sub-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* 抽屉 */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 40;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 520px;
+      margin: 0 auto;
+      max-height: 82vh;
+      background: #FFFFFF;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.08);
+      transform: translateY(102%);
+      transition: transform 0.24s var(--ease-crisp);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    .drawer-sheet.open {
+      transform: translateY(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .drawer-title {
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-paper);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .drawer-body {
+      padding: 16px 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-paper);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--text-primary);
+      background: #FFFFFF;
+    }
+
+    .primary-submit-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .primary-submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .mode-switch-link {
+      display: block;
+      text-align: center;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      width: 100%;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .deck-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .deck-item:last-child {
+      border-bottom: none;
+    }
+
+    .deck-item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .deck-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mini-btn {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-paper);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .toast-pill {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(24, 24, 27, 0.92);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s var(--ease-crisp);
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <h1 class="brand-title">合书复述卡</h1>
+      <div class="top-actions">
+        <button class="pill-btn" id="btnOpenManage">
+          <span>题库</span>
+          <span class="badge-count" id="totalCountBadge">0</span>
+        </button>
+        <button class="pill-btn primary" id="btnOpenAdd">+ 贴书摘</button>
+      </div>
+    </header>
+
+    <nav class="filter-nav-wrap">
+      <div class="filter-nav" id="filterNav"></div>
+    </nav>
+
+    <main class="stage-area" id="stageArea"></main>
+
+    <footer class="bottom-dock">
+      <div class="action-buttons">
+        <button class="dock-btn btn-weak" id="btnMarkWeak">没记住</button>
+        <button class="dock-btn btn-next" id="btnNextCard">下一题</button>
+        <button class="dock-btn btn-mastered" id="btnMarkMastered">已记住</button>
+      </div>
+      <div class="dock-sub-bar">
+        <span id="statusSummary">待强化 0 · 已记住 0</span>
+        <span>先想一想，点卡片看答案</span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- 抽屉 1：粘贴原文自动生成问题与极简总结 -->
+  <section class="drawer-sheet" id="addDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">粘贴书里原文，自动提炼自测卡</h2>
+      <button class="close-btn" data-close-drawer>&times;</button>
+    </div>
+    <div class="drawer-body">
+      <form id="aiExtractForm">
+        <div class="form-group">
+          <label class="form-label">直接粘贴你看到的书摘 / 段落 *</label>
+          <textarea class="form-textarea" id="inputRawText" rows="5" placeholder="把书里的原话直接贴进来就行，不用自己总结..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">书名（选填）</label>
+          <input type="text" class="form-input" id="inputBook" placeholder="例如：认知天性（不填默认归入随手记）" />
+        </div>
+        <button type="submit" class="primary-submit-btn" id="btnAiGenerate">✦ 自动提炼问题与极简答案</button>
+        <button type="button" class="mode-switch-link" id="btnToggleManual">想自己手写问题和答案？点这里切换</button>
+      </form>
+
+      <form id="manualCardForm" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">自测问题 *</label>
+          <input type="text" class="form-input" id="manualQuestion" placeholder="输入问题..." required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">极简答案 *</label>
+          <textarea class="form-textarea" id="manualAnswer" rows="3" placeholder="输入 2-3 行核心要点..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">书名（选填）</label>
+          <input type="text" class="form-input" id="manualBook" placeholder="例如：认知天性" />
+        </div>
+        <button type="submit" class="primary-submit-btn">保存自测卡</button>
+        <button type="button" class="mode-switch-link" id="btnToggleAi">返回粘贴原文自动提炼</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 抽屉 2：题库管理 -->
+  <section class="drawer-sheet" id="manageDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">我的自测题库</h2>
+      <button class="close-btn" data-close-drawer>&times;</button>
+    </div>
+    <div class="drawer-body" id="deckListContainer"></div>
+  </section>
+
+  <div class="toast-pill" id="toastPill">已更新</div>
+
+  <script>
+    const STORAGE_KEY = "study_recall_cards_v2";
+
+    const SAMPLE_CARDS = [
+      {
+        id: "s1",
+        book: "示例 · 高效阅读",
+        question: "为什么只划线、不合书回忆，看完就忘？",
+        answer: "• 划线只是视觉复制，大脑没动脑筋提取\n• 真正的记忆发生在合书回想的那一秒",
+        status: "weak"
+      },
+      {
+        id: "s2",
+        book: "示例 · 高效阅读",
+        question: "怎么用这个小工具最省力？",
+        answer: "• 看书遇到重点，直接复制贴进「+ 贴书摘」\n• 自动变成问答卡，碎片时间翻两张就行",
+        status: "new"
+      },
+      {
+        id: "s3",
+        book: "示例 · 决策思维",
+        question: "遇到“沉没成本”舍不得放弃怎么办？",
+        answer: "• 问自己：如果今天还没开始，我还会重来吗？\n• 不会，就立刻止损",
+        status: "new"
+      }
+    ];
+
+    let cards = [];
+    let currentFilter = "all";
+    let currentCardId = null;
+    let isRevealed = false;
+
+    function loadCards() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            cards = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      cards = [...SAMPLE_CARDS];
+      saveCards();
+    }
+
+    function saveCards() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+      } catch (e) {}
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastPill");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function getFilteredCards() {
+      if (currentFilter === "all") return cards;
+      if (currentFilter === "weak") return cards.filter(c => c.status === "weak");
+      return cards.filter(c => c.book === currentFilter);
+    }
+
+    function pickNextCard(excludeId = null) {
+      const pool = getFilteredCards();
+      if (pool.length === 0) {
+        currentCardId = null;
+        isRevealed = false;
+        renderAll();
+        return;
+      }
+
+      const weighted = [];
+      for (const c of pool) {
+        if (excludeId && pool.length > 1 && c.id === excludeId) continue;
+        let weight = 2;
+        if (c.status === "weak") weight = 5;
+        else if (c.status === "mastered") weight = 1;
+        for (let i = 0; i < weight; i++) weighted.push(c);
+      }
+
+      const list = weighted.length > 0 ? weighted : pool;
+      const chosen = list[Math.floor(Math.random() * list.length)];
+      currentCardId = chosen.id;
+      isRevealed = false;
+      renderAll();
+    }
+
+    function renderFilters() {
+      const nav = document.getElementById("filterNav");
+      const books = [...new Set(cards.map(c => c.book).filter(Boolean))];
+      const tabs = [
+        { key: "all", label: "全部" },
+        { key: "weak", label: "待强化" },
+        ...books.map(b => ({ key: b, label: b }))
+      ];
+
+      nav.innerHTML = tabs.map(t => `
+        <button class="filter-tab ${currentFilter === t.key ? "active" : ""}" data-filter="${escapeHTML(t.key)}">
+          ${escapeHTML(t.label)}
+        </button>
+      `).join("");
+    }
+
+    function renderStage() {
+      const stage = document.getElementById("stageArea");
+      const card = cards.find(c => c.id === currentCardId);
+
+      if (!card) {
+        stage.innerHTML = `
+          <div style="text-align:center; padding:32px 20px; background:var(--bg-paper); border:1px solid var(--border-hairline); border-radius:18px; width:100%;">
+            <h3 style="font-family:var(--font-serif); font-size:19px; margin-bottom:8px;">当前分类下暂无卡片</h3>
+            <p style="font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:18px;">
+              点右上角「+ 贴书摘」，把书里原话贴进来，自动帮你提炼成极简自测卡。
+            </p>
+            <button class="pill-btn primary" onclick="openAddDrawer()">贴入第一段书摘</button>
+          </div>
+        `;
+        return;
+      }
+
+      const statusLabel = card.status === "weak" ? "高频复习" : (card.status === "mastered" ? "已记住" : "新卡片");
+
+      stage.innerHTML = `
+        <article class="recall-card is-entering">
+          <div class="card-meta-row">
+            <span class="book-badge">${escapeHTML(card.book)}</span>
+            <span class="status-pill ${card.status}">${statusLabel}</span>
+          </div>
+
+          <div class="question-zone">
+            <span class="zone-label">QUESTION</span>
+            <h2 class="question-text">${escapeHTML(card.question)}</h2>
+          </div>
+
+          <div class="answer-zone">
+            <div class="reveal-mask" id="revealMask" style="${isRevealed ? "display:none;" : ""}">
+              <div class="reveal-mask-title">点击揭晓极简要点</div>
+              <div class="reveal-mask-sub">先在脑子里过一遍</div>
+            </div>
+
+            <div class="answer-content ${isRevealed ? "revealed" : ""}" id="answerContent">
+              <span class="zone-label">KEY POINTS</span>
+              <div class="answer-text">${escapeHTML(card.answer)}</div>
+            </div>
+          </div>
+        </article>
+      `;
+
+      const mask = document.getElementById("revealMask");
+      if (mask) {
+        mask.addEventListener("click", () => {
+          isRevealed = true;
+          mask.style.display = "none";
+          document.getElementById("answerContent").classList.add("revealed");
+        });
+      }
+    }
+
+    function renderAll() {
+      document.getElementById("totalCountBadge").textContent = cards.length;
+      const weakCount = cards.filter(c => c.status === "weak").length;
+      const masteredCount = cards.filter(c => c.status === "mastered").length;
+      document.getElementById("statusSummary").textContent = `待强化 ${weakCount} · 已记住 ${masteredCount}`;
+      renderFilters();
+      renderStage();
+    }
+
+    const backdrop = document.getElementById("drawerBackdrop");
+    const addDrawer = document.getElementById("addDrawer");
+    const manageDrawer = document.getElementById("manageDrawer");
+
+    window.openAddDrawer = function() {
+      closeDrawers();
+      backdrop.classList.add("open");
+      addDrawer.classList.add("open");
+      setTimeout(() => document.getElementById("inputRawText").focus(), 180);
+    };
+
+    function openManageDrawer() {
+      closeDrawers();
+      renderDeckList();
+      backdrop.classList.add("open");
+      manageDrawer.classList.add("open");
+    }
+
+    function closeDrawers() {
+      backdrop.classList.remove("open");
+      addDrawer.classList.remove("open");
+      manageDrawer.classList.remove("open");
+    }
+
+    backdrop.addEventListener("click", closeDrawers);
+    document.querySelectorAll("[data-close-drawer]").forEach(btn => {
+      btn.addEventListener("click", closeDrawers);
+    });
+
+    function renderDeckList() {
+      const container = document.getElementById("deckListContainer");
+      if (cards.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:28px 0; font-size:13px;">还没有自测卡，点右上角「+ 贴书摘」添加。</p>`;
+        return;
+      }
+
+      container.innerHTML = cards.map(c => `
+        <div class="deck-item">
+          <div style="min-width:0; flex:1;">
+            <div class="deck-item-title">${escapeHTML(c.question)}</div>
+            <div class="deck-item-meta">${escapeHTML(c.book)} · ${c.status === "weak" ? "待强化" : (c.status === "mastered" ? "已记住" : "新卡片")}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button class="mini-btn" onclick="focusCard('${c.id}')">抽这张</button>
+            <button class="mini-btn" onclick="deleteCard('${c.id}')">删</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.focusCard = function(id) {
+      currentFilter = "all";
+      currentCardId = id;
+      isRevealed = false;
+      closeDrawers();
+      renderAll();
+    };
+
+    window.deleteCard = function(id) {
+      cards = cards.filter(c => c.id !== id);
+      saveCards();
+      if (currentCardId === id) pickNextCard();
+      else renderAll();
+      renderDeckList();
+      showToast("已删除");
+    };
+
+    document.getElementById("filterNav").addEventListener("click", (e) => {
+      const tab = e.target.closest(".filter-tab");
+      if (!tab) return;
+      currentFilter = tab.dataset.filter;
+      pickNextCard();
+    });
+
+    document.getElementById("btnMarkWeak").addEventListener("click", () => {
+      if (!currentCardId) return;
+      const card = cards.find(c => c.id === currentCardId);
+      if (card) {
+        card.status = "weak";
+        saveCards();
+        showToast("已标为待强化，优先重抽");
+      }
+      pickNextCard(currentCardId);
+    });
+
+    document.getElementById("btnNextCard").addEventListener("click", () => {
+      pickNextCard(currentCardId);
+    });
+
+    document.getElementById("btnMarkMastered").addEventListener("click", () => {
+      if (!currentCardId) return;
+      const card = cards.find(c => c.id === currentCardId);
+      if (card) {
+        card.status = "mastered";
+        saveCards();
+        showToast("已记住");
+      }
+      pickNextCard(currentCardId);
+    });
+
+    document.getElementById("btnOpenAdd").addEventListener("click", openAddDrawer);
+    document.getElementById("btnOpenManage").addEventListener("click", openManageDrawer);
+
+    document.getElementById("btnToggleManual").addEventListener("click", () => {
+      document.getElementById("aiExtractForm").style.display = "none";
+      document.getElementById("manualCardForm").style.display = "block";
+    });
+    document.getElementById("btnToggleAi").addEventListener("click", () => {
+      document.getElementById("manualCardForm").style.display = "none";
+      document.getElementById("aiExtractForm").style.display = "block";
+    });
+
+    function localFallbackSummarize(rawText) {
+      const sentences = rawText
+        .replace(/\s+/g, " ")
+        .split(/[。！？!?；;\n]+/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 4);
+
+      const core = sentences[0] || rawText.slice(0, 36);
+      const question = `这段的核心结论是什么？（关于：${core.slice(0, 16)}…）`;
+      const bullets = (sentences.length > 0 ? sentences : [rawText])
+        .slice(0, 3)
+        .map(s => `• ${s.length > 34 ? s.slice(0, 34) + "…" : s}`)
+        .join("\n");
+
+      return { question, answer: bullets };
+    }
+
+    async function extractCardWithGemini(rawText) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `请把下面这段读书摘录提炼成一张极简自测卡：\n1. question：1个直击核心的简短问题（不超过22个字）\n2. answer：用2到3条极简大白话要点总结答案，每条不超过20个字，前面加 "• "，不要任何废话。\n\n原文：\n${rawText}`
+          }]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              question: { type: "STRING" },
+              answer: { type: "STRING" }
+            },
+            required: ["question", "answer"]
+          }
+        }
+      };
+
+      const delays = [1000, 2000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("API error");
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) {
+            const parsed = JSON.parse(text);
+            if (parsed.question && parsed.answer) return parsed;
+          }
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+      return localFallbackSummarize(rawText);
+    }
+
+    document.getElementById("aiExtractForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawText = document.getElementById("inputRawText").value.trim();
+      const book = document.getElementById("inputBook").value.trim() || "随手记";
+      if (!rawText) return;
+
+      const btn = document.getElementById("btnAiGenerate");
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "正在提炼核心要点…";
+
+      try {
+        const result = await extractCardWithGemini(rawText);
+        const newCard = {
+          id: "c" + Date.now().toString().slice(-6),
+          book,
+          question: result.question,
+          answer: result.answer,
+          status: "new"
+        };
+
+        cards.unshift(newCard);
+        saveCards();
+        e.target.reset();
+        closeDrawers();
+        currentFilter = "all";
+        currentCardId = newCard.id;
+        isRevealed = false;
+        renderAll();
+        showToast("已自动提炼成极简自测卡");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    });
+
+    document.getElementById("manualCardForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = document.getElementById("manualQuestion").value.trim();
+      const a = document.getElementById("manualAnswer").value.trim();
+      const book = document.getElementById("manualBook").value.trim() || "随手记";
+      if (!q || !a) return;
+
+      const newCard = {
+        id: "c" + Date.now().toString().slice(-6),
+        book,
+        question: q,
+        answer: a,
+        status: "new"
+      };
+
+      cards.unshift(newCard);
+      saveCards();
+      e.target.reset();
+      closeDrawers();
+      currentFilter = "all";
+      currentCardId = newCard.id;
+      isRevealed = false;
+      renderAll();
+      showToast("已保存自测卡");
+    });
+
+    loadCards();
+    pickNextCard();
+  </script>
+</body>
+</html>
