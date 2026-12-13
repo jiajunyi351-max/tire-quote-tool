@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>一页札记</title>
+  <style>
+    /* ==========================================================================
+       极简棉纸美学变量定义
+       ========================================================================== */
+    :root {
+      --bg-paper: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3EFE9;
+      --bg-quote: #F7F4EE;
+      --border-hairline: #EAE6DF;
+      --border-strong: #DCD5C9;
+      --ink-primary: #1F1F1D;
+      --ink-secondary: #6E6B64;
+      --ink-muted: #9E9A91;
+      --accent-ink: #2C2B29;
+      --accent-warm: #8C583A;
+      --accent-warm-soft: #F6EFEA;
+      --accent-jade: #3F5E4D;
+      --accent-jade-soft: #EDF3EF;
+      --danger-ink: #A33E3E;
+      --shadow-paper: 0 14px 34px -16px rgba(31, 31, 29, 0.08), 0 2px 6px -2px rgba(31, 31, 29, 0.03);
+      --font-serif: "Noto Serif SC", "Songti SC", "STSong", "Source Han Serif SC", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 主容器：适配手机单手与桌面端居中阅读 */
+    .app-frame {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 8px);
+      padding-bottom: env(safe-area-inset-bottom, 12px);
+    }
+
+    /* 顶部栏 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s var(--ease-paper), background-color 0.18s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+      background: var(--bg-subtle);
+    }
+
+    .pill-btn-dark {
+      height: 34px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-ink);
+      background: var(--accent-ink);
+      color: #FAF8F5;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      transition: transform 0.14s var(--ease-paper), opacity 0.18s ease;
+    }
+
+    .pill-btn-dark:active {
+      transform: scale(0.96);
+      opacity: 0.88;
+    }
+
+    .api-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+
+    .api-indicator.active {
+      background: var(--accent-jade);
+    }
+
+    /* 横向思想维度筛选栏 */
+    .category-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 20px 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .category-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      flex-shrink: 0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-paper);
+    }
+
+    .cat-chip.selected {
+      background: var(--bg-card);
+      border-color: var(--border-hairline);
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(31, 31, 29, 0.04);
+    }
+
+    /* 纸张舞台 */
+    .paper-stage {
+      flex: 1;
+      padding: 2px 18px 8px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .paper-card {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 22px;
+      box-shadow: var(--shadow-paper);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      position: relative;
+      user-select: none;
+    }
+
+    @keyframes cardEnterNext {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes cardEnterPrev {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .anim-next { animation: cardEnterNext 0.28s var(--ease-paper); }
+    .anim-prev { animation: cardEnterPrev 0.28s var(--ease-paper); }
+
+    /* 卡片顶部元信息 */
+    .card-header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .source-tag {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 68%;
+    }
+
+    .lens-badge {
+      font-size: 11.5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    /* 核心阅读区域 */
+    .card-body-area {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      scrollbar-width: none;
+      cursor: pointer;
+      user-select: text;
+    }
+
+    .card-body-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 未展开时：真问题居中留白，让人停顿思考 */
+    .card-body-area.folded {
+      justify-content: center;
+      padding: 12px 2px;
+    }
+
+    .core-question {
+      font-family: var(--font-serif);
+      font-size: 21.5px;
+      font-weight: 700;
+      line-height: 1.62;
+      color: var(--ink-primary);
+      letter-spacing: 0.01em;
+      transition: font-size 0.22s var(--ease-paper);
+    }
+
+    .card-body-area:not(.folded) .core-question {
+      font-size: 18.5px;
+      line-height: 1.52;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border-hairline);
+    }
+
+    /* 展开后的锐评与原文出处 */
+    .expanded-content {
+      display: none;
+      padding-top: 16px;
+      animation: fadeReveal 0.3s var(--ease-paper);
+    }
+
+    .card-body-area:not(.folded) .expanded-content {
+      display: block;
+    }
+
+    @keyframes fadeReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sharp-commentary {
+      font-size: 15.5px;
+      line-height: 1.85;
+      color: var(--ink-primary);
+      white-space: pre-line;
+      letter-spacing: 0.01em;
+    }
+
+    .original-excerpt {
+      margin-top: 18px;
+      padding: 12px 14px;
+      background: var(--bg-quote);
+      border-left: 2px solid var(--border-strong);
+      border-radius: 0 10px 10px 0;
+      font-size: 12.5px;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+    }
+
+    /* 卡片底部微操作条 */
+    .card-footer-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .expand-trigger {
+      border: none;
+      background: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-warm);
+      cursor: pointer;
+      padding: 4px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-tools {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .quiet-action {
+      border: none;
+      background: none;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .quiet-action:active {
+      color: var(--ink-primary);
+    }
+
+    .quiet-action.delete:active {
+      color: var(--danger-ink);
+    }
+
+    /* 底部翻页与漫游栏 */
+    .bottom-nav {
+      padding: 6px 18px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s var(--ease-paper), background-color 0.18s ease;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.96);
+      background: var(--bg-subtle);
+    }
+
+    .nav-btn-roam {
+      flex: 1;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s var(--ease-paper), background-color 0.18s ease;
+    }
+
+    .nav-btn-roam:active {
+      transform: scale(0.97);
+      background: #EAE4DA;
+    }
+
+    .page-indicator {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      padding-top: 6px;
+      flex-shrink: 0;
+    }
+
+    /* 底部抽屉遮罩与面板 */
+    .sheet-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 31, 29, 0.34);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 40;
+    }
+
+    .sheet-mask.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 520px;
+      margin: 0 auto;
+      max-height: 90vh;
+      background: var(--bg-paper);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 20px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+      transform: translateY(105%);
+      transition: transform 0.28s var(--ease-paper);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -10px 30px rgba(31, 31, 29, 0.08);
+    }
+
+    .bottom-sheet.visible {
+      transform: translateY(0);
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .sheet-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .sheet-scroll {
+      overflow-y: auto;
+      padding-top: 16px;
+      flex: 1;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 7px;
+    }
+
+    .paper-input, .paper-textarea, .paper-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ink-primary);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .paper-input:focus, .paper-textarea:focus, .paper-select:focus {
+      border-color: var(--accent-ink);
+    }
+
+    /* 思想透镜选择器网格 */
+    .lens-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .lens-option {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .lens-option.active {
+      border-color: var(--accent-ink);
+      background: var(--accent-ink);
+      color: #FAF8F5;
+      font-weight: 500;
+    }
+
+    .subtle-hint {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 10px 13px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .primary-submit {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent-ink);
+      color: #FAF8F5;
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .primary-submit:disabled {
+      opacity: 0.55;
+    }
+
+    .secondary-btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    /* 轻浮层提示条（含撤销操作） */
+    .toast-bar {
+      position: fixed;
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(31, 31, 29, 0.92);
+      color: #FAF8F5;
+      font-size: 13px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s var(--ease-paper);
+      z-index: 100;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+
+    .toast-bar.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo {
+      border: none;
+      background: none;
+      color: #E6B88A;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <h1 class="brand-title">一页札记</h1>
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="openApiBtn">
+          <span class="api-indicator" id="apiStatusDot"></span>
+          <span>接口</span>
+        </button>
+        <button type="button" class="pill-btn-dark" id="openAddBtn">+ 记一笔</button>
+      </div>
+    </header>
+
+    <!-- 顶部跨界思想分类横向轻滑动条 -->
+    <nav class="category-strip" id="categoryStrip" aria-label="思想维度筛选">
+      <button type="button" class="cat-chip selected" data-cat="全部">全部</button>
+      <button type="button" class="cat-chip" data-cat="禅与唯识">禅与唯识</button>
+      <button type="button" class="cat-chip" data-cat="儒道与净土">儒道与净土</button>
+      <button type="button" class="cat-chip" data-cat="社会与经济">社会与经济</button>
+      <button type="button" class="cat-chip" data-cat="电影与锐评">电影与锐评</button>
+    </nav>
+
+    <!-- 棉纸卡片主舞台 -->
+    <main class="paper-stage">
+      <article class="paper-card" id="paperCard">
+        <div class="card-header-meta">
+          <span class="source-tag" id="cardBook">《六祖坛经》</span>
+          <span class="lens-badge" id="cardCategory">禅与唯识</span>
+        </div>
+
+        <div class="card-body-area folded" id="cardBodyArea">
+          <h2 class="core-question" id="cardQuestion"></h2>
+          <div class="expanded-content" id="expandedContent">
+            <p class="sharp-commentary" id="cardCommentary"></p>
+            <div class="original-excerpt" id="cardExcerpt"></div>
+          </div>
+        </div>
+
+        <div class="card-footer-bar">
+          <button type="button" class="expand-trigger" id="toggleExpandBtn">轻点纸面，翻开短评</button>
+          <div class="card-tools">
+            <button type="button" class="quiet-action" id="deleteCardBtn">删去</button>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- 底部极简翻页与随机漫游 -->
+    <footer class="bottom-nav">
+      <button type="button" class="nav-btn" id="prevCardBtn">← 上一页</button>
+      <button type="button" class="nav-btn-roam" id="roamCardBtn">随缘漫游</button>
+      <button type="button" class="nav-btn" id="nextCardBtn">下一页 →</button>
+    </footer>
+    <div class="page-indicator" id="pageIndicator">第 1 / 10 页</div>
+  </div>
+
+  <!-- 抽屉遮罩 -->
+  <div class="sheet-mask" id="sheetMask"></div>
+
+  <!-- 抽屉 1：记一笔新札记 -->
+  <section class="bottom-sheet" id="addSheet" aria-hidden="true">
+    <div class="sheet-header">
+      <h3 class="sheet-title">记一笔新札记</h3>
+      <button type="button" class="sheet-close" data-close-sheet>&times;</button>
+    </div>
+    <div class="sheet-scroll">
+      <form id="addNoteForm">
+        <div class="field-group">
+          <label class="field-label">贴入书摘、台词，或随手想到的困惑</label>
+          <textarea class="paper-textarea" id="inputExcerpt" rows="4" placeholder="把让你停顿的那段话粘贴进来..." required></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">换一副思想透镜看它（默认随缘盲盒）</label>
+          <div class="lens-grid" id="lensGrid">
+            <button type="button" class="lens-option active" data-lens="random">🎲 随缘盲盒</button>
+            <button type="button" class="lens-option" data-lens="zen">🪷 禅机 / 唯识</button>
+            <button type="button" class="lens-option" data-lens="tao">🏮 儒道 / 净土</button>
+            <button type="button" class="lens-option" data-lens="society">🔍 社会 / 经济</button>
+            <button type="button" class="lens-option" data-lens="sharp">🔥 锐评 / 破局</button>
+            <button type="button" class="lens-option" data-lens="cinema">🎬 电影 / 哲思</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">出处 / 书名（选填）</label>
+          <input type="text" class="paper-input" id="inputBook" placeholder="例如：乡土中国 / 随手记" />
+        </div>
+
+        <div class="subtle-hint" id="engineHint"></div>
+
+        <button type="submit" class="primary-submit" id="submitNoteBtn">收进札记</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 抽屉 2：可选模型接口配置与示例重置 -->
+  <section class="bottom-sheet" id="apiSheet" aria-hidden="true">
+    <div class="sheet-header">
+      <h3 class="sheet-title">接口与札记管理</h3>
+      <button type="button" class="sheet-close" data-close-sheet>&times;</button>
+    </div>
+    <div class="sheet-scroll">
+      <div class="subtle-hint">
+        不填任何密钥也能 0 毫秒瞬间生成札记。若填了自己的模型密钥，会调用对应大模型写出更有血肉的跨界短评；若网络超过 4 秒无响应会自动切回本地引擎，绝不卡死。
+      </div>
+      <form id="apiConfigForm">
+        <div class="field-group">
+          <label class="field-label">接口类型</label>
+          <select class="paper-select" id="cfgProvider">
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI 兼容接口（DeepSeek / Kimi / GPT 等）</option>
+          </select>
+        </div>
+        <div class="field-group" id="cfgUrlGroup" style="display:none;">
+          <label class="field-label">接口地址（Base URL）</label>
+          <input type="text" class="paper-input" id="cfgBaseUrl" placeholder="https://api.openai.com/v1" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">模型名称（留空则使用默认）</label>
+          <input type="text" class="paper-input" id="cfgModelName" placeholder="gemini-2.5-flash 或 deepseek-chat" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">API Key（仅保存在当前手机浏览器）</label>
+          <input type="password" class="paper-input" id="cfgApiKey" placeholder="粘贴密钥..." />
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom: 18px;">
+          <button type="button" class="secondary-btn" id="clearApiBtn" style="flex:1;">清空密钥</button>
+          <button type="submit" class="primary-submit" style="flex:2;">保存接口</button>
+        </div>
+      </form>
+
+      <div style="padding-top: 14px; border-top: 1px solid var(--border-hairline); display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size: 12.5px; color: var(--ink-secondary);">想重新找回最初的 10 张跨界思想札记？</span>
+        <button type="button" class="secondary-btn" id="resetSeedsBtn" style="height:36px; padding:0 12px; font-size:12.5px;">恢复初始示例</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部轻提示条 -->
+  <div class="toast-bar" id="toastBar">
+    <span id="toastText"></span>
+    <button type="button" class="toast-undo" id="toastUndoBtn" style="display:none;">撤销</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "yiyou_notes_cross_v1";
+    const API_STORAGE_KEY = "yiyou_api_cross_v1";
+
+    // =========================================================================
+    // 内置 10 张跨界思想初始卡片（零 AI 腔、说人话、直击本质）
+    // =========================================================================
+    const INITIAL_NOTES = [
+      {
+        id: "seed-01",
+        category: "禅与唯识",
+        book: "《六祖坛经》",
+        question: "你恨那个让你失眠的人，可他此刻睡得正香——到底是谁在折磨你？",
+        comment: "慧能祖师在广州法性寺看到两个和尚争论是风在动还是幡在动，直接点破：“不是风动，不是幡动，仁者心动。”\n\n伤害你的那件事其实早就结束了，就像一阵吹过去的风。真正让你凌晨三点还在胸口发闷的，是你自己关起门来，把那段屈辱在脑子里一遍又一遍地重新剪辑、配音、反复播放。你不肯放下手里的放映机，却天天骂风吹得太狠。",
+        excerpt: "时有风吹幡动，一僧曰风动，一僧曰幡动，议论不已。惠能进曰：不是风动，不是幡动，仁者心动。",
+        createdAt: 1735000010000
+      },
+      {
+        id: "seed-02",
+        category: "禅与唯识",
+        book: "《成唯识论》· 唯识宗",
+        question: "为什么越是防备某种背叛的人，最后越容易招来一模一样的剧本？",
+        comment: "唯识宗讲“万法唯识”，说你眼睛看到的所谓客观世界，其实是一块被你过去所有创伤、执念熏染过的投影幕布。阿赖耶识里埋着怀疑的种子，你就会下意识地只捕捉那些印证怀疑的眼神和细节。\n\n你以为你在冷静观察别人，其实你是在拿过去的旧伤疤，给今天的新面孔化妆。你不把心底那副有色眼镜摘下来，换再多人相处，演的还是同一出老戏。",
+        excerpt: "由假说我法，有种种相转，彼依识所变。一切唯有识，无心外之境。",
+        createdAt: 1735000009000
+      },
+      {
+        id: "seed-03",
+        category: "儒道与净土",
+        book: "《印光法师文钞》· 净土宗",
+        question: "明明算尽了机关、拼尽了全力，为什么人生最关键的转折往往还是失控？",
+        comment: "现代人太迷信“我命由我不由天”，结果一遇到大病、离别或时代浪潮，整个人瞬间崩塌。净土宗讲“厌离娑婆、仗佛他力”，最慈悲的地方恰恰在于逼你承认：人这个物种，能力是有天花板的。\n\n承认自己算不过命运，不是让你躺平摆烂，而是卸下那种“我必须掌控一切”的傲慢与紧绷。把能做的事踏实做完，剩下的交给因果与时间，人反而能喘上一口真气。",
+        excerpt: "世间一切事，皆有前因后果。尽人事以听天命，若一味强求妄执，反成苦海。",
+        createdAt: 1735000008000
+      },
+      {
+        id: "seed-04",
+        category: "儒道与净土",
+        book: "《庄子·人间世》",
+        question: "如果一件事既不能帮你升职加薪，也不能拿去发朋友圈，它还值得你花一个下午吗？",
+        comment: "庄子讲过一棵长在山里的奇形怪状的大树，木匠看一眼就走，嫌它做不成房梁也打不了棺材——正因为“毫无用处”，它才躲过了几百年的斧头，活成了遮天蔽日的大树。\n\n今天的人把自己活成了一台精算器，连看本书、发个呆都要问“这有什么变现价值”。你心里那块不被 KPI 考核、纯粹因为喜欢而浪费掉的时间，才是你没活成零件的最后证明。",
+        excerpt: "山木自寇也，膏火自煎也。桂可食，故伐之；漆可用，故割之。人皆知有用之用，而莫知无用之用也。",
+        createdAt: 1735000007000
+      },
+      {
+        id: "seed-05",
+        category: "儒道与净土",
+        book: "王阳明《传习录》",
+        question: "道理你全懂，书单存了几十本，为什么一遇到具体的事还是怂、还是乱？",
+        comment: "别再用“我懂道理，只是做不到”来安慰自己了。在王阳明看来，根本不存在“懂了却做不到”这回事——你之所以没做到，本质上就是因为你根本没真懂。\n\n就像你知道吃辣椒会上火，但只有真正被辣得眼泪直流、胃里烧了一整夜的人，筷子才会自然停下来。很多人的阅读，只是用“收藏知识”的快感，来掩盖不敢去真实生活里碰壁的怯懦。",
+        excerpt: "未有知而不行者。知而不行，只是未知。知之真切笃实处即是行，行之明觉精察处即是知。",
+        createdAt: 1735000006000
+      },
+      {
+        id: "seed-06",
+        category: "社会与经济",
+        book: "费孝通《乡土中国》",
+        question: "为什么跟亲戚朋友谈钱最伤感情，而跟陌生人签合同反而最痛快？",
+        comment: "费孝通先生用“差序格局”四个字把中国人的关系网讲透了：我们的人际关系像往水里扔石头激起的一圈圈波纹，越靠近中心越讲人情，越往外越讲规则。\n\n熟人社会靠的是“今天你欠我一份情、明天我还你一份礼”的模糊账本维系；一旦你掏出计算器明码标价，就等于当面宣布“我把你当外人了”。看清这层结构，你就知道该讲规则的事别找熟人，找了熟人就别指望按合同办事。",
+        excerpt: "以“己”为中心，像石子一般投入水中，和别人所联系成的社会关系，不像团体中的分子一般大家立在一个平面上的，而是像水的波纹一般，一圈圈推出去，愈推愈远，也愈推愈薄。",
+        createdAt: 1735000005000
+      },
+      {
+        id: "seed-07",
+        category: "社会与经济",
+        book: "哈耶克《致命的自负》",
+        question: "为什么越想把每个细节都管死、设计得完美无缺的团队或计划，死得越快？",
+        comment: "哈耶克一辈子都在戳破一个幻觉：总有聪明人以为，只要坐在办公室里把数据和规则算清楚，就能替所有人安排好最优路径。\n\n但真实世界里最关键的信息，全散落在千千万万个普通人此时此地的具体处境里，根本没法被写进报表。真正的秩序从来不是谁在图纸上画出来的，而是允许每个人自由试错、自然长出来的。把缝隙全堵死的系统，看似整齐，其实一碰就碎。",
+        excerpt: "文明的演进并非人类智慧预先设计的产物，而是无数人在不知不觉中遵循自发秩序、不断试错后自然生长的结果。",
+        createdAt: 1735000004000
+      },
+      {
+        id: "seed-08",
+        category: "社会与经济",
+        book: "费孝通《乡土中国·无讼》",
+        question: "明明是你占理，为什么在很多组织里，第一个把矛盾挑明的人反而成了“不懂事”？",
+        comment: "别天真地以为所有地方都是按是非对错来运转的。在熟人圈子和讲究“一团和气”的组织里，大家真正维护的不是真相，而是表面上的体面与和平。\n\n谁把桌底下的烂账摊到台面上，谁就破坏了大家心照不宣的表演。所以先被收拾的往往不是犯错的人，而是那个喊出“皇帝没穿衣服”的人。看穿这套潜规则不是让你同流合污，而是让你在决定掀桌子前，先算清楚自己手里有没有退路。",
+        excerpt: "在乡土社会里，一发现了有人破坏规矩，大家看作是整个礼治秩序的破绽，打官司不仅丢脸，更意味着教化失败。",
+        createdAt: 1735000003000
+      },
+      {
+        id: "seed-09",
+        category: "电影与锐评",
+        book: "维姆·文德斯 · 电影时间美学",
+        question: "为什么现在短视频三秒一个反转，看完脑子却空得像被洗劫过，而一部几乎没台词的老电影却能让你记十年？",
+        comment: "高密度剪辑就像往你嘴里强行塞高糖零食，每一秒都在刺激神经，却根本不给你咀嚼和消化的时间。\n\n像文德斯或贾木许的电影，镜头常常对着一条空旷的公路、一列晃动的火车多停十几秒——那十几秒看似“什么都没发生”，其实是在把时间还给你，让你自己的记忆和孤独慢慢渗进画面里。人这辈子真正长进骨头里的东西，全发生在那些不被效率催促的留白里。",
+        excerpt: "电影最动人的时刻，往往不是剧情推进的那一秒，而是摄影机在人物沉默之后多停留的那几秒钟。",
+        createdAt: 1735000002000
+      },
+      {
+        id: "seed-10",
+        category: "电影与锐评",
+        book: "现代生活观察",
+        question: "你以为你在花钱买自由和松弛感，为什么购物车清空得越勤，周末越觉得无聊？",
+        comment: "当你把周一到周五活成了一场纯粹的忍耐，周末的消费就不再是享受，而成了给疲惫大脑打的一针止痛剂。\n\n商家把“露营、咖啡、精致小确幸”打包成商品卖给你，让你误以为买了道具就拥有了生活。可等快递拆完、照片发完，星期天晚上的空虚感照样准时敲门。真正的松弛感从来不是花钱买来的，而是你终于敢对那些消耗你的人和事说一句“我不奉陪了”。",
+        excerpt: "当劳动彻底异化为换取报酬的苦役，人的闲暇与消费也随之沦为维持下一轮劳作的补偿机制。",
+        createdAt: 1735000001000
+      }
+    ];
+
+    // 思想透镜映射定义
+    const LENS_META = {
+      random: { label: "🎲 随缘盲盒", category: "电影与锐评" },
+      zen: { label: "🪷 禅机 / 唯识", category: "禅与唯识" },
+      tao: { label: "🏮 儒道 / 净土", category: "儒道与净土" },
+      society: { label: "🔍 社会 / 经济", category: "社会与经济" },
+      sharp: { label: "🔥 锐评 / 破局", category: "电影与锐评" },
+      cinema: { label: "🎬 电影 / 哲思", category: "电影与锐评" }
+    };
+
+    // 应用状态
+    let notes = [];
+    let currentCategory = "全部";
+    let activeNoteId = null;
+    let isExpanded = false;
+    let selectedLens = "random";
+    let lastDeletedRecord = null;
+
+    let apiConfig = {
+      provider: "gemini",
+      baseUrl: "",
+      modelName: "",
+      apiKey: ""
+    };
+
+    // 初始化读取本地数据
+    function initStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            notes = parsed;
+          }
+        }
+      } catch (e) {}
+
+      if (notes.length === 0) {
+        notes = JSON.parse(JSON.stringify(INITIAL_NOTES));
+        saveNotes();
+      }
+
+      try {
+        const rawApi = localStorage.getItem(API_STORAGE_KEY);
+        if (rawApi) {
+          apiConfig = { ...apiConfig, ...JSON.parse(rawApi) };
+        }
+      } catch (e) {}
+    }
+
+    function saveNotes() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      } catch (e) {}
+    }
+
+    function saveApiConfig() {
+      try {
+        localStorage.setItem(API_STORAGE_KEY, JSON.stringify(apiConfig));
+      } catch (e) {}
+      updateApiIndicators();
+    }
+
+    function updateApiIndicators() {
+      const hasKey = Boolean(apiConfig.apiKey && apiConfig.apiKey.trim());
+      const dot = document.getElementById("apiStatusDot");
+      const hint = document.getElementById("engineHint");
+      if (hasKey) {
+        dot.classList.add("active");
+        hint.textContent = "已接通自定义接口：将用你选定的思想视角为你写一段有血肉的短评（超过 4 秒自动切回本地引擎）。";
+      } else {
+        dot.classList.remove("active");
+        hint.textContent = "当前使用本地多维思辨引擎：不联网、0 毫秒瞬间生成（如需接入大模型可点右上角「接口」）。";
+      }
+    }
+
+    // 轻提示条（支持撤销误删）
+    let toastTimeout = null;
+    function showToast(message, allowUndo = false) {
+      const bar = document.getElementById("toastBar");
+      const text = document.getElementById("toastText");
+      const undoBtn = document.getElementById("toastUndoBtn");
+
+      text.textContent = message;
+      undoBtn.style.display = allowUndo ? "inline-block" : "none";
+      bar.classList.add("show");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        bar.classList.remove("show");
+      }, allowUndo ? 3600 : 2000);
+    }
+
+    document.getElementById("toastUndoBtn").addEventListener("click", () => {
+      if (!lastDeletedRecord) return;
+      notes.splice(lastDeletedRecord.index, 0, lastDeletedRecord.note);
+      activeNoteId = lastDeletedRecord.note.id;
+      lastDeletedRecord = null;
+      saveNotes();
+      document.getElementById("toastBar").classList.remove("show");
+      renderCard("anim-prev");
+    });
+
+    // 获取当前筛选分类下的卡片列表
+    function getFilteredNotes() {
+      if (currentCategory === "全部") return notes;
+      return notes.filter(n => n.category === currentCategory);
+    }
+
+    function formatBookName(raw) {
+      const clean = (raw || "").trim().replace(/[《》]/g, "");
+      return clean ? `《${clean}》` : "随手记";
+    }
+
+    // 渲染当前纸张卡片
+    function renderCard(animClass = "") {
+      const list = getFilteredNotes();
+      const cardEl = document.getElementById("paperCard");
+      const bodyArea = document.getElementById("cardBodyArea");
+      const toggleBtn = document.getElementById("toggleExpandBtn");
+      const deleteBtn = document.getElementById("deleteCardBtn");
+
+      if (list.length === 0) {
+        activeNoteId = null;
+        document.getElementById("cardBook").textContent = "空白书页";
+        document.getElementById("cardCategory").textContent = currentCategory;
+        document.getElementById("cardQuestion").textContent = `「${currentCategory}」这一栏里还没收进札记`;
+        document.getElementById("cardCommentary").textContent = "点右上角「+ 记一笔」，粘贴一段书摘并选对应的思想透镜，就能立刻生成一页新札记。";
+        document.getElementById("cardExcerpt").style.display = "none";
+        bodyArea.classList.remove("folded");
+        toggleBtn.style.visibility = "hidden";
+        deleteBtn.style.visibility = "hidden";
+        document.getElementById("pageIndicator").textContent = "0 页";
+        return;
+      }
+
+      toggleBtn.style.visibility = "visible";
+      deleteBtn.style.visibility = "visible";
+
+      let idx = list.findIndex(item => item.id === activeNoteId);
+      if (idx === -1) {
+        idx = 0;
+        activeNoteId = list[0].id;
+        isExpanded = false;
+      }
+
+      const item = list[idx];
+      document.getElementById("cardBook").textContent = item.book || "随手记";
+      document.getElementById("cardCategory").textContent = item.category || "电影与锐评";
+      document.getElementById("cardQuestion").textContent = item.question;
+      document.getElementById("cardCommentary").textContent = item.comment;
+
+      const excerptEl = document.getElementById("cardExcerpt");
+      if (item.excerpt && item.excerpt.trim()) {
+        excerptEl.style.display = "block";
+        excerptEl.textContent = `原句：${item.excerpt.trim()}`;
+      } else {
+        excerptEl.style.display = "none";
+      }
+
+      bodyArea.classList.toggle("folded", !isExpanded);
+      if (isExpanded) {
+        bodyArea.scrollTop = 0;
+      }
+      toggleBtn.textContent = isExpanded ? "收起短评" : "轻点纸面，翻开短评";
+      document.getElementById("pageIndicator").textContent = `第 ${idx + 1} / ${list.length} 页`;
+
+      if (animClass) {
+        cardEl.classList.remove("anim-next", "anim-prev");
+        void cardEl.offsetWidth;
+        cardEl.classList.add(animClass);
+      }
+    }
+
+    // 翻页逻辑
+    function stepCard(delta) {
+      const list = getFilteredNotes();
+      if (list.length <= 1) return;
+      const idx = list.findIndex(item => item.id === activeNoteId);
+      const nextIdx = (idx + delta + list.length) % list.length;
+      activeNoteId = list[nextIdx].id;
+      isExpanded = false;
+      renderCard(delta > 0 ? "anim-next" : "anim-prev");
+    }
+
+    // 随缘漫游（跨分类或当前分类随机抽一张不一样的卡片）
+    function roamRandomCard() {
+      const pool = notes.filter(item => item.id !== activeNoteId);
+      if (pool.length === 0) {
+        isExpanded = !isExpanded;
+        renderCard("anim-next");
+        return;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      if (currentCategory !== "全部" && chosen.category !== currentCategory) {
+        currentCategory = "全部";
+        document.querySelectorAll(".cat-chip").forEach(btn => {
+          btn.classList.toggle("selected", btn.dataset.cat === "全部");
+        });
+      }
+      activeNoteId = chosen.id;
+      isExpanded = false;
+      renderCard("anim-next");
+    }
+
+    // =========================================================================
+    // 0 毫秒本地多维思辨引擎（绝不阻塞、绝无 AI 八股套话）
+    // =========================================================================
+    function generateLocalInsight(rawExcerpt, rawBook, lensKey) {
+      const cleanText = rawExcerpt.replace(/\s+/g, " ").trim();
+      const actualLens = lensKey === "random"
+        ? ["zen", "tao", "society", "sharp", "cinema"][Math.floor(Math.random() * 5)]
+        : lensKey;
+
+      let bookTitle = rawBook.trim();
+      if (!bookTitle) {
+        const match = cleanText.match(/《([^》]{1,24})》/);
+        bookTitle = match ? `《${match[1]}》` : "";
+      } else {
+        bookTitle = formatBookName(bookTitle);
+      }
+
+      // 抽取句子主干
+      const sentences = cleanText
+        .split(/[。！？!?；;\n]+/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 4);
+
+      const leadSentence = sentences[0] || cleanText;
+      const secondSentence = sentences[1] || "";
+
+      const corePhrase = leadSentence
+        .replace(/^(其实|事实上|很多时候|人们往往|所谓|一般来说|换句话说|在我看来)[，,：:]?/, "")
+        .replace(/[“”"'《》]/g, "")
+        .slice(0, 26);
+
+      const defaultBooks = {
+        zen: "《坛经》与唯识随想",
+        tao: "《庄子》与传习录随想",
+        society: "《乡土中国》与秩序随想",
+        sharp: "清醒手札",
+        cinema: "银幕与时间随想"
+      };
+
+      const finalBook = bookTitle || defaultBooks[actualLens];
+      const category = LENS_META[actualLens].category;
+
+      let question = "";
+      let comment = "";
+
+      if (actualLens === "zen") {
+        question = `「${corePhrase}」——让你真正放不下的，究竟是外面的事，还是你心里的执念？`;
+        comment = `按唯识宗和《六祖坛经》的眼光看，外面的遭遇不过是一阵吹过院子的风，本身并没有自带痛苦的开关。真正让你反复折磨自己的，是阿赖耶识里存了太久的旧执念，一碰到相似的境遇就自动放映。\n\n这段话点醒人的地方就在这里：${leadSentence}。${secondSentence ? secondSentence + "。" : ""}别总想着去把外面的风按住，什么时候你不再顺着念头往戏里钻，这场内耗当下就散了。`;
+      } else if (actualLens === "tao") {
+        question = `道理摆在眼前，为什么一到「${corePhrase}」这种关口，人还是忍不住强求？`;
+        comment = `庄子讲顺物自然，净土宗讲承认人力有穷、放下我执，王阳明则直接追问你到底有没有真行出来。人之所以活得拧巴，往往是因为手里攥着不属于自己的剧本，却非要老天爷按你的时间表交卷。\n\n看透了这层，再读这句「${leadSentence}」就有了另一番滋味。${secondSentence ? secondSentence + "。" : ""}把能做的事踏实做尽，剩下的交给因缘与时间，心一松，路反而宽了。`;
+      } else if (actualLens === "society") {
+        question = `撕开温情脉脉的面纱，「${corePhrase}」背后到底是谁在定规矩、谁在买单？`;
+        comment = `拿费孝通的“差序格局”和哈耶克的“自发秩序”去照现实，你会发现很多看似讲感情、讲体面的事，底下全是一圈圈算得清清楚楚的人情债与信息博弈。\n\n这句话最冷峻的地方在于：${leadSentence}。${secondSentence ? secondSentence + "。" : ""}看懂了这层社会结构，你就不会再拿道德标准去苛责利益场，也不会在人情与规则的夹缝里白白消耗自己。`;
+      } else if (actualLens === "sharp") {
+        question = `如果把好听的借口全扒光，「${corePhrase}」戳穿了多少人的自我感动？`;
+        comment = `成年人最擅长的本事，就是给自己的怯懦和懒惰找一个体面的理由。大多数时候人们根本不是想不明白，而是不肯承认自己一直走的路其实是个死胡同。\n\n这句大白话之所以刺耳，是因为它直接把遮羞布扯掉了：${leadSentence}。${secondSentence ? secondSentence + "。" : ""}与其在原地继续演一场“我很努力”的苦情戏，不如今天就顺着这根刺，改掉一个最要命的旧习惯。`;
+      } else {
+        question = `如果把「${corePhrase}」放进一部慢节奏老电影里，它会留下怎样一段沉默？`;
+        comment = `好电影从来不急着在三分钟内给你一个标准答案，它只是把摄影机架在生活对面，让你看清那些被日常速度掩盖掉的荒诞与真实。\n\n就像这段话里写的：${leadSentence}。${secondSentence ? secondSentence + "。" : ""}真正能长进骨头里的东西，都需要一段不被效率催促的留白——今晚关掉手机之前，不妨就陪这一句话多待两分钟。`;
+      }
+
+      return {
+        category,
+        book: finalBook,
+        question,
+        comment,
+        excerpt: cleanText
+      };
+    }
+
+    // =========================================================================
+    // 可选自定义模型接口（带 4 秒硬超时熔断，绝不阻塞）
+    // =========================================================================
+    async function buildNoteWithEngine(rawExcerpt, rawBook, lensKey) {
+      const localResult = generateLocalInsight(rawExcerpt, rawBook, lensKey);
+      const key = (apiConfig.apiKey || "").trim();
+
+      if (!key) {
+        return { data: localResult, mode: "local" };
+      }
+
+      const lensInstructions = {
+        random: "随机从禅宗《六祖坛经》、唯识宗、净土宗、道家庄子、王阳明心学、费孝通《乡土中国》、哈耶克自发秩序、或维姆·文德斯电影时间美学中挑选最贴切的一个冷门跨界视角来拆解。",
+        zen: "用禅宗《六祖坛经》（仁者心动、破执）与唯识宗（万法唯识、阿赖耶识种子熏习）的通透视角棒喝人心。",
+        tao: "用庄子（无用之用、齐物）、王阳明（知行合一）或净土宗（承认人力有穷、放下我执）的松弛与自省视角拆解。",
+        society: "用费孝通《乡土中国》（差序格局、礼治秩序）与哈耶克（自发秩序、致命的自负）的社会学与经济学冷峻视角剖析。",
+        sharp: "像一个看穿了社会游戏规则的清醒年轻人，一针见血、不留情面地戳破现代人的自我感动与生活假象。",
+        cinema: "像电影拉片子一样（如维姆·文德斯、贾木许的时间留白美学），审视日常里的荒诞、孤独与时间质感，不急着下道德结论。"
+      };
+
+      const systemPrompt = `你是一位博学且说话极有锋芒的读书人，兼具禅宗唯识的通透、儒道净土的慈悲、费孝通与哈耶克的社会学冷峻、以及电影人的敏锐。
+任务：将用户贴入的一段话，提炼为一页极有质感的私人读书札记。
+当前视角要求：${lensInstructions[lensKey] || lensInstructions.random}
+铁律：
+1. 严禁任何 AI 腔与八股文标签（绝不允许出现“底层逻辑、系统规律、认知偏差、颗粒度、闭环、首先、其次、综上”等词）。
+2. 说人话、有血肉、有哲理或禅机，让读者看完产生“确实讲出了东西”的真实触动。
+3. 严格返回 JSON 对象，字段如下：
+   - "category": 必须严格从 ["禅与唯识", "儒道与净土", "社会与经济", "电影与锐评"] 中四选一
+   - "book": 出处或书名（带书名号，如《乡土中国》，若无则写"随手记"）
+   - "question": 一句直指人心、让人停顿三秒的真实追问（38字以内）
+   - "comment": 翻开后的深度短评（110~170字，分两小段用换行隔开，有洞察、不复述原文）`;
+
+      const userPrompt = `书名参考：${rawBook || "未填"}\n摘录原文：\n${rawExcerpt}`;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+      try {
+        let jsonText = "";
+        if (apiConfig.provider === "gemini") {
+          const model = (apiConfig.modelName || "").trim() || "gemini-2.5-flash";
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const response = await fetch(url, {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ parts: [{ text: userPrompt }] }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                responseSchema: {
+                  type: "OBJECT",
+                  properties: {
+                    category: { type: "STRING" },
+                    book: { type: "STRING" },
+                    question: { type: "STRING" },
+                    comment: { type: "STRING" }
+                  },
+                  required: ["category", "book", "question", "comment"]
+                }
+              }
+            })
+          });
+          if (!response.ok) throw new Error("API status " + response.status);
+          const payload = await response.json();
+          jsonText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        } else {
+          const base = ((apiConfig.baseUrl || "").trim() || "https://api.openai.com/v1").replace(/\/+$/, "");
+          const model = (apiConfig.modelName || "").trim() || "gpt-4o-mini";
+          const response = await fetch(`${base}/chat/completions`, {
+            method: "POST",
+            signal: controller.signal,
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${key}`
+            },
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userPrompt }
+              ],
+              response_format: { type: "json_object" }
+            })
+          });
+          if (!response.ok) throw new Error("API status " + response.status);
+          const payload = await response.json();
+          jsonText = payload?.choices?.[0]?.message?.content || "";
+        }
+
+        clearTimeout(timeoutId);
+        const parsed = JSON.parse(jsonText);
+        const validCategories = ["禅与唯识", "儒道与净土", "社会与经济", "电影与锐评"];
+
+        if (parsed && parsed.question && parsed.comment) {
+          return {
+            mode: "api",
+            data: {
+              category: validCategories.includes(parsed.category) ? parsed.category : localResult.category,
+              book: rawBook.trim() ? formatBookName(rawBook) : (parsed.book || localResult.book),
+              question: parsed.question.trim(),
+              comment: parsed.comment.trim(),
+              excerpt: rawExcerpt.trim()
+            }
+          };
+        }
+      } catch (err) {
+        clearTimeout(timeoutId);
+      }
+
+      return { data: localResult, mode: "fallback" };
+    }
+
+    // =========================================================================
+    // 交互事件绑定
+    // =========================================================================
+    const sheetMask = document.getElementById("sheetMask");
+
+    function openSheet(sheetId) {
+      closeAllSheets();
+      sheetMask.classList.add("visible");
+      const el = document.getElementById(sheetId);
+      if (el) el.classList.add("visible");
+    }
+
+    function closeAllSheets() {
+      sheetMask.classList.remove("visible");
+      document.querySelectorAll(".bottom-sheet").forEach(s => s.classList.remove("visible"));
+    }
+
+    sheetMask.addEventListener("click", closeAllSheets);
+    document.querySelectorAll("[data-close-sheet]").forEach(btn => {
+      btn.addEventListener("click", closeAllSheets);
+    });
+
+    // 顶部分类筛选
+    document.getElementById("categoryStrip").addEventListener("click", (e) => {
+      const chip = e.target.closest(".cat-chip");
+      if (!chip) return;
+      currentCategory = chip.dataset.cat;
+      document.querySelectorAll(".cat-chip").forEach(c => c.classList.remove("selected"));
+      chip.classList.add("selected");
+      isExpanded = false;
+      renderCard("anim-next");
+    });
+
+    // 轻点纸面展开 / 收起短评
+    document.getElementById("cardBodyArea").addEventListener("click", () => {
+      if (getFilteredNotes().length === 0) return;
+      isExpanded = !isExpanded;
+      renderCard();
+    });
+
+    document.getElementById("toggleExpandBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (getFilteredNotes().length === 0) return;
+      isExpanded = !isExpanded;
+      renderCard();
+    });
+
+    // 删除当前札记（支持撤销）
+    document.getElementById("deleteCardBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!activeNoteId) return;
+      const globalIdx = notes.findIndex(n => n.id === activeNoteId);
+      if (globalIdx === -1) return;
+
+      const listBefore = getFilteredNotes();
+      const localIdx = listBefore.findIndex(n => n.id === activeNoteId);
+
+      const [removed] = notes.splice(globalIdx, 1);
+      lastDeletedRecord = { note: removed, index: globalIdx };
+      saveNotes();
+
+      const listAfter = getFilteredNotes();
+      if (listAfter.length > 0) {
+        activeNoteId = listAfter[Math.min(localIdx, listAfter.length - 1)].id;
+      } else {
+        activeNoteId = null;
+      }
+      isExpanded = false;
+      renderCard("anim-next");
+      showToast("已翻去这一页", true);
+    });
+
+    // 底部翻页与漫游
+    document.getElementById("prevCardBtn").addEventListener("click", () => stepCard(-1));
+    document.getElementById("nextCardBtn").addEventListener("click", () => stepCard(1));
+    document.getElementById("roamCardBtn").addEventListener("click", roamRandomCard);
+
+    // 思想透镜选择
+    document.getElementById("lensGrid").addEventListener("click", (e) => {
+      const opt = e.target.closest(".lens-option");
+      if (!opt) return;
+      selectedLens = opt.dataset.lens;
+      document.querySelectorAll(".lens-option").forEach(o => o.classList.remove("active"));
+      opt.classList.add("active");
+    });
+
+    // 打开「+ 记一笔」抽屉
+    document.getElementById("openAddBtn").addEventListener("click", () => {
+      openSheet("addSheet");
+      setTimeout(() => document.getElementById("inputExcerpt").focus(), 200);
+    });
+
+    document.getElementById("addNoteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const excerpt = document.getElementById("inputExcerpt").value.trim();
+      const book = document.getElementById("inputBook").value.trim();
+      if (!excerpt) return;
+
+      const submitBtn = document.getElementById("submitNoteBtn");
+      const origLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = apiConfig.apiKey ? "正在撰写短评..." : "正在收进札记...";
+
+      try {
+        const result = await buildNoteWithEngine(excerpt, book, selectedLens);
+        const created = {
+          id: "note-" + Date.now(),
+          ...result.data,
+          createdAt: Date.now()
+        };
+
+        notes.unshift(created);
+        saveNotes();
+        e.target.reset();
+        closeAllSheets();
+
+        // 切换到新札记所在分类或全部
+        if (currentCategory !== "全部" && currentCategory !== created.category) {
+          currentCategory = "全部";
+          document.querySelectorAll(".cat-chip").forEach(c => {
+            c.classList.toggle("selected", c.dataset.cat === "全部");
+          });
+        }
+
+        activeNoteId = created.id;
+        isExpanded = false;
+        renderCard("anim-next");
+
+        if (result.mode === "fallback") {
+          showToast("接口响应超时，已自动用本地引擎收好");
+        } else {
+          showToast(result.mode === "api" ? "已写好一页新札记" : "已收进札记");
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
+      }
+    });
+
+    // 接口配置抽屉
+    document.getElementById("openApiBtn").addEventListener("click", () => {
+      document.getElementById("cfgProvider").value = apiConfig.provider || "gemini";
+      document.getElementById("cfgBaseUrl").value = apiConfig.baseUrl || "";
+      document.getElementById("cfgModelName").value = apiConfig.modelName || "";
+      document.getElementById("cfgApiKey").value = apiConfig.apiKey || "";
+      document.getElementById("cfgUrlGroup").style.display = apiConfig.provider === "openai" ? "block" : "none";
+      openSheet("apiSheet");
+    });
+
+    document.getElementById("cfgProvider").addEventListener("change", (e) => {
+      document.getElementById("cfgUrlGroup").style.display = e.target.value === "openai" ? "block" : "none";
+    });
+
+    document.getElementById("apiConfigForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      apiConfig.provider = document.getElementById("cfgProvider").value;
+      apiConfig.baseUrl = document.getElementById("cfgBaseUrl").value.trim();
+      apiConfig.modelName = document.getElementById("cfgModelName").value.trim();
+      apiConfig.apiKey = document.getElementById("cfgApiKey").value.trim();
+      saveApiConfig();
+      closeAllSheets();
+      showToast(apiConfig.apiKey ? "接口已保存" : "已切回本地引擎");
+    });
+
+    document.getElementById("clearApiBtn").addEventListener("click", () => {
+      apiConfig = { provider: "gemini", baseUrl: "", modelName: "", apiKey: "" };
+      saveApiConfig();
+      document.getElementById("cfgBaseUrl").value = "";
+      document.getElementById("cfgModelName").value = "";
+      document.getElementById("cfgApiKey").value = "";
+      showToast("已清空接口密钥");
+    });
+
+    document.getElementById("resetSeedsBtn").addEventListener("click", () => {
+      const existingIds = new Set(notes.map(n => n.id));
+      let restoredCount = 0;
+      for (let i = INITIAL_NOTES.length - 1; i >= 0; i--) {
+        if (!existingIds.has(INITIAL_NOTES[i].id)) {
+          notes.push(JSON.parse(JSON.stringify(INITIAL_NOTES[i])));
+          restoredCount++;
+        }
+      }
+      if (restoredCount === 0) {
+        notes = JSON.parse(JSON.stringify(INITIAL_NOTES));
+      }
+      saveNotes();
+      closeAllSheets();
+      activeNoteId = notes[0].id;
+      isExpanded = false;
+      renderCard("anim-next");
+      showToast("已恢复初始 10 页跨界思想札记");
+    });
+
+    // 左右滑动手势切换卡片（带防误触阈值）
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const paperCard = document.getElementById("paperCard");
+
+    paperCard.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    paperCard.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+        if (dx < 0) stepCard(1);
+        else stepCard(-1);
+      }
+    }, { passive: true });
+
+    // 启动应用
+    initStorage();
+    updateApiIndicators();
+    renderCard();
+  </script>
+</body>
+</html>
