@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>读书札记 · 随手记</title>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --paper: #FFFDF9;
+      --ink: #262420;
+      --ink-soft: #6B665E;
+      --ink-faint: #9E988E;
+      --line: #E6E1D6;
+      --accent: #3D5A4C;
+      --accent-soft: #EDF2EF;
+      --warn: #A84A3A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Serif SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 顶部极简导航 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand span {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-faint);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--ink);
+      font-size: 13px;
+      padding: 6px 11px;
+      border-radius: 6px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:active {
+      opacity: 0.7;
+    }
+
+    .btn-ghost {
+      color: var(--ink-soft);
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* 主阅读区 */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px 16px 88px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 纸张卡片 */
+    .paper-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 26px 22px;
+      box-shadow: 0 2px 14px rgba(38, 36, 32, 0.03);
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-faint);
+      margin-bottom: 18px;
+    }
+
+    .question-box {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.65;
+      color: var(--ink);
+      margin: 8px 0 20px;
+      letter-spacing: 0.01em;
+    }
+
+    .reveal-hint {
+      margin-top: 24px;
+      padding: 14px;
+      text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--ink-soft);
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .answer-area {
+      display: none;
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+      margin-top: 6px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .answer-area.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .comment-text {
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--ink);
+      white-space: pre-wrap;
+      margin-bottom: 18px;
+    }
+
+    .quote-block {
+      background: var(--bg);
+      border-left: 2px solid var(--ink-faint);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.7;
+      border-radius: 0 6px 6px 0;
+      white-space: pre-wrap;
+    }
+
+    .card-footer {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(230, 225, 214, 0.5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+
+    .del-btn {
+      color: var(--ink-faint);
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+
+    .del-btn:hover {
+      color: var(--warn);
+    }
+
+    /* 底部翻页栏 */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(246, 244, 239, 0.95);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      z-index: 15;
+    }
+
+    .bottom-bar button {
+      flex: 1;
+      max-width: 180px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    /* 弹窗通用样式 */
+    .modal-mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(38, 36, 32, 0.45);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-mask.show {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-mask {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-box {
+      background: var(--paper);
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 16px 16px 0 0;
+      padding: 20px 18px 26px;
+      box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    @media (min-width: 600px) {
+      .modal-box {
+        border-radius: 14px;
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin: 12px 0 5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .hint-line {
+      font-size: 12px;
+      color: var(--ink-faint);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 18px;
+      color: var(--accent);
+    }
+
+    .status-msg.err {
+      color: var(--warn);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 18px 0;
+    }
+
+    .row-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .row-btns button {
+      flex: 1;
+      min-width: 110px;
+      padding: 9px 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">札记 <span id="counterText">1 / 1</span></div>
+  <div class="nav-actions">
+    <button class="btn-ghost" onclick="openSettings()">接口与备份</button>
+    <button class="btn-primary" onclick="openAddModal()">+ 记一段</button>
+  </div>
+</header>
+
+<main>
+  <article class="paper-card" id="cardArea">
+    <div>
+      <div class="card-meta">
+        <span id="cardSource">随记</span>
+        <span id="cardDate"></span>
+      </div>
+      <div class="question-box" id="cardQuestion">加载中...</div>
+      <div class="reveal-hint" id="revealHint" onclick="toggleAnswer()">轻点展开短评与原句</div>
+      <div class="answer-area" id="answerArea">
+        <div class="comment-text" id="cardComment"></div>
+        <div class="quote-block" id="cardQuote"></div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span id="modeBadge">本地札记</span>
+      <button class="del-btn" onclick="deleteCurrentCard()">删掉这一页</button>
+    </div>
+  </article>
+</main>
+
+<div class="bottom-bar">
+  <button class="btn-ghost" onclick="prevCard()">上一页</button>
+  <button class="btn-ghost" onclick="randomCard()">随手翻</button>
+  <button class="btn-primary" onclick="nextCard()">下一页</button>
+</div>
+
+<!-- 新增书摘弹窗 -->
+<div class="modal-mask" id="addModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">记一段新书摘</div>
+      <button class="btn-ghost" onclick="closeAddModal()">关闭</button>
+    </div>
+    <label>出处（可选，比如书名、电影或随想）</label>
+    <input type="text" id="inputSource" placeholder="例如：《乡土中国》 / 某部电影 / 随想" />
+
+    <label>贴入原文或你的想法</label>
+    <textarea id="inputQuote" placeholder="把打动你的那段话直接贴进来..."></textarea>
+    <div class="hint-line" id="apiHintLine">当前未配置外部模型，将直接保留原文并生成一句停顿追问（0 延迟）。</div>
+
+    <div class="status-msg" id="addStatus"></div>
+    <div class="row-btns">
+      <button class="btn-primary" id="submitBtn" onclick="handleAddNote()">收进札记</button>
+    </div>
+  </div>
+</div>
+
+<!-- 接口与跨设备备份弹窗 -->
+<div class="modal-mask" id="settingsModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">接口与跨设备同步</div>
+      <button class="btn-ghost" onclick="closeSettings()">关闭</button>
+    </div>
+
+    <div class="hint-line">选填任意 OpenAI 兼容接口（如 DeepSeek、硅基流动、智谱等）。不填也可正常本地使用，绝不卡死。</div>
+
+    <label>接口地址（Base URL）</label>
+    <input type="text" id="cfgUrl" placeholder="https://api.deepseek.com/chat/completions" />
+
+    <label>API Key</label>
+    <input type="password" id="cfgKey" placeholder="sk-..." />
+
+    <label>模型名称（Model）</label>
+    <input type="text" id="cfgModel" placeholder="deepseek-chat" />
+
+    <div class="status-msg" id="cfgStatus"></div>
+    <div class="row-btns">
+      <button class="btn-ghost" onclick="testConnection()">测试连接</button>
+      <button class="btn-primary" onclick="saveSettings()">保存配置</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="modal-title" style="font-size: 14px;">手机 ↔ 平板手动同步（JSON 文件）</div>
+    <div class="hint-line">导出文件后发到微信「文件传输助手」，在另一台设备打开本页导入即可合并。</div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="includeKeyChk" />
+      <span>导出时一并带上 API 接口配置（方便另一台设备免填）</span>
+    </label>
+
+    <div class="row-btns">
+      <button class="btn-ghost" onclick="exportBackup()">导出备份</button>
+      <button class="btn-ghost" onclick="document.getElementById('importFile').click()">导入合并</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'study_recall_notes_v4';
+  const CFG_KEY = 'study_recall_api_cfg_v4';
+
+  const DEFAULT_NOTES = [
+    {
+      id: 'init-1',
+      source: '《六祖坛经》',
+      date: '初始札记',
+      question: '风吹幡动时，真正让你心里起波澜的，究竟是外面的事，还是你早就在意的念头？',
+      comment: '两个人争论是风动还是幡动，其实吵的都不是眼前的布。生活里大半的内耗也是这样：事情本身早就过去了，真正把你困在原地的，是你反复在脑子里替它补写的那几句台词。',
+      quote: '时有风吹幡动，一僧曰风动，一僧曰幡动，议论不已。惠能进曰：“不是风动，不是幡动，仁者心动。”',
+      mode: '示范页'
+    },
+    {
+      id: 'init-2',
+      source: '《乡土中国》· 费孝通',
+      date: '初始札记',
+      question: '为什么越是熟人圈子，有些账反而越算不清楚？',
+      comment: '我们的社会关系像把石头丢进水里泛起的一圈圈波纹，离自己越近，越讲情分、越难用冷冰冰的契约划清界限。很多时候大家不是不懂规矩，而是一旦开口谈规矩，就等于承认彼此不再是“自己人”。',
+      quote: '以“己”为中心，像石子一般投入水中，和别人所联系成的社会关系，不像团体中的分子一般大家立在一个平面上的，而是像水的波纹一般，一圈圈推出去，愈推愈远，也愈推愈薄。',
+      mode: '示范页'
+    },
+    {
+      id: 'init-3',
+      source: '唯识宗 · 《成唯识论》',
+      date: '初始札记',
+      question: '你眼前讨厌的那个人，有多少成分是你自己过往经验投射出来的影子？',
+      comment: '唯识讲“万法唯识”，并不是说外面的桌子椅子不存在，而是说你给这件事贴上的所有好坏、委屈、愤怒标签，全是从你自己的记忆仓库（阿赖耶识）里调出来的。看清这一点，别人就很难再用同一套把戏激怒你。',
+      quote: '由假说我法，有种种相转。彼依识所变，此能变唯三。',
+      mode: '示范页'
+    },
+    {
+      id: 'init-4',
+      source: '哈耶克 · 《致命的自负》',
+      date: '初始札记',
+      question: '为什么那些号称把每一步都设计得天衣无缝的计划，最后往往最脆弱？',
+      comment: '一个人或一个机构掌握的信息永远只是碎片，真实世界里无数人的具体处境和临场反应是算不出来的。承认自己“不知道”，留出试错和自发调整的余地，往往比强行控制更稳当。',
+      quote: '文明的演进不是人类理性的刻意设计，而是无数人在各自局部知识下自发试错与遵循规则的结果。',
+      mode: '示范页'
+    }
+  ];
+
+  let notes = [];
+  let currentIndex = 0;
+  let isAnswerOpen = false;
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          notes = parsed;
+          return;
+        }
+      }
+    } catch (e) {}
+    notes = [...DEFAULT_NOTES];
+    saveNotes();
+  }
+
+  function saveNotes() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    } catch (e) {}
+  }
+
+  function getApiConfig() {
+    try {
+      return JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function renderCard() {
+    if (!notes.length) {
+      notes = [...DEFAULT_NOTES];
+      currentIndex = 0;
+    }
+    if (currentIndex >= notes.length) currentIndex = 0;
+    if (currentIndex < 0) currentIndex = notes.length - 1;
+
+    const item = notes[currentIndex];
+    document.getElementById('counterText').textContent = `${currentIndex + 1} / ${notes.length}`;
+    document.getElementById('cardSource').textContent = item.source || '随记';
+    document.getElementById('cardDate').textContent = item.date || '';
+    document.getElementById('cardQuestion').textContent = item.question;
+    document.getElementById('cardComment').textContent = item.comment;
+    document.getElementById('cardQuote').textContent = item.quote;
+    document.getElementById('modeBadge').textContent = item.mode || '本地札记';
+
+    const answerArea = document.getElementById('answerArea');
+    const revealHint = document.getElementById('revealHint');
+    if (isAnswerOpen) {
+      answerArea.classList.add('open');
+      revealHint.style.display = 'none';
+    } else {
+      answerArea.classList.remove('open');
+      revealHint.style.display = 'block';
+    }
+  }
+
+  function toggleAnswer() {
+    isAnswerOpen = !isAnswerOpen;
+    renderCard();
+  }
+
+  function nextCard() {
+    currentIndex = (currentIndex + 1) % notes.length;
+    isAnswerOpen = false;
+    renderCard();
+  }
+
+  function prevCard() {
+    currentIndex = (currentIndex - 1 + notes.length) % notes.length;
+    isAnswerOpen = false;
+    renderCard();
+  }
+
+  function randomCard() {
+    if (notes.length <= 1) return;
+    let next = currentIndex;
+    while (next === currentIndex) {
+      next = Math.floor(Math.random() * notes.length);
+    }
+    currentIndex = next;
+    isAnswerOpen = false;
+    renderCard();
+  }
+
+  function deleteCurrentCard() {
+    if (notes.length <= 1) {
+      alert('至少保留一页札记吧。');
+      return;
+    }
+    if (!confirm('确定删掉这一页札记吗？')) return;
+    notes.splice(currentIndex, 1);
+    if (currentIndex >= notes.length) currentIndex = notes.length - 1;
+    isAnswerOpen = false;
+    saveNotes();
+    renderCard();
+  }
+
+  /* 弹窗控制 */
+  function openAddModal() {
+    const cfg = getApiConfig();
+    const hint = document.getElementById('apiHintLine');
+    if (cfg.url && cfg.key) {
+      hint.textContent = `已连接外部模型（${cfg.model || '默认模型'}），将顺着这段话本身的具体语境生成不套公式的短评。`;
+    } else {
+      hint.textContent = '当前未配置外部模型，将直接保留原文并生成一句朴素的停顿追问（0 延迟）。';
+    }
+    document.getElementById('addStatus').textContent = '';
+    document.getElementById('addModal').classList.add('show');
+  }
+
+  function closeAddModal() {
+    document.getElementById('addModal').classList.remove('show');
+  }
+
+  function openSettings() {
+    const cfg = getApiConfig();
+    document.getElementById('cfgUrl').value = cfg.url || '';
+    document.getElementById('cfgKey').value = cfg.key || '';
+    document.getElementById('cfgModel').value = cfg.model || '';
+    document.getElementById('cfgStatus').textContent = '';
+    document.getElementById('settingsModal').classList.add('show');
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('show');
+  }
+
+  function saveSettings() {
+    const url = document.getElementById('cfgUrl').value.trim();
+    const key = document.getElementById('cfgKey').value.trim();
+    const model = document.getElementById('cfgModel').value.trim() || 'deepseek-chat';
+    localStorage.setItem(CFG_KEY, JSON.stringify({ url, key, model }));
+    const st = document.getElementById('cfgStatus');
+    st.className = 'status-msg';
+    st.textContent = '配置已保存在当前设备本地。';
+  }
+
+  async function testConnection() {
+    const url = document.getElementById('cfgUrl').value.trim();
+    const key = document.getElementById('cfgKey').value.trim();
+    const model = document.getElementById('cfgModel').value.trim() || 'deepseek-chat';
+    const st = document.getElementById('cfgStatus');
+
+    if (!url || !key) {
+      st.className = 'status-msg err';
+      st.textContent = '请先填写接口地址和 API Key。';
+      return;
+    }
+
+    st.className = 'status-msg';
+    st.textContent = '正在测试连接...';
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${key}`
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: [{ role: 'user', content: '你好，只回复“通了”两个字。' }],
+          max_tokens: 16
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 80)}`);
+      }
+      st.className = 'status-msg';
+      st.textContent = '连接正常，可以直接保存使用了。';
+    } catch (err) {
+      clearTimeout(timer);
+      st.className = 'status-msg err';
+      st.textContent = `连接失败：${err.name === 'AbortError' ? '请求超时（10秒）' : err.message}`;
+    }
+  }
+
+  /* 本地克制摘录（不硬凑假金句） */
+  function buildLocalFallback(quote) {
+    const clean = quote.replace(/\s+/g, ' ').trim();
+    const snippet = clean.length > 26 ? clean.slice(0, 26) + '……' : clean;
+    return {
+      question: `读到“${snippet}”时，是什么具体处境让你停下来记住了它？`,
+      comment: '（未连接外部模型，此处安静保留原句，留给你自己日后重读对照。）',
+      mode: '本地原句'
+    };
+  }
+
+  /* 调用外部大模型（彻底去模板、不强制导向） */
+  async function fetchModelInsight(quote, source, cfg) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+
+    const systemPrompt = [
+      '你是一个不装腔作势的读书笔记整理助手。',
+      '用户会给你一段书摘或随想，请你完全顺着这段话本身的具体词句和语境往下想一步。',
+      '严格要求：',
+      '1. 绝对不要套公式、不要强行上价值、不要强行往佛学/哲理/鸡汤上硬靠，除非原文就在讲这个。',
+      '2. 禁止使用排比句、禁止总结“中心思想”、禁止用“其实不过如此”“看透表象”等 AI 套话。',
+      '3. 输出纯 JSON 格式，包含两个字段：',
+      '   - "question": 1句不带预设立场的真实疑问（35字以内），让人愿意停下来想三秒；',
+      '   - "comment": 2到4句大白话短评（120字以内），说人话，点出这段话里具体值得玩味的张力或现实处境。'
+    ].join('\n');
+
+    const userPrompt = source ? `出处：${source}\n内容：${quote}` : `内容：${quote}`;
+
+    try {
+      const res = await fetch(cfg.url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${cfg.key}`
+        },
+        body: JSON.stringify({
+          model: cfg.model || 'deepseek-chat',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          temperature: 0.7
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const rawContent = data.choices?.[0]?.message?.content || '';
+      const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('返回格式非 JSON');
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (!parsed.question || !parsed.comment) throw new Error('字段缺失');
+
+      return {
+        question: parsed.question.trim(),
+        comment: parsed.comment.trim(),
+        mode: cfg.model || '模型札记'
+      };
+    } catch (err) {
+      clearTimeout(timer);
+      throw err;
+    }
+  }
+
+  async function handleAddNote() {
+    const quote = document.getElementById('inputQuote').value.trim();
+    const source = document.getElementById('inputSource').value.trim();
+    const statusEl = document.getElementById('addStatus');
+    const btn = document.getElementById('submitBtn');
+
+    if (!quote) {
+      statusEl.className = 'status-msg err';
+      statusEl.textContent = '先贴一段文字再收进札记吧。';
+      return;
+    }
+
+    const cfg = getApiConfig();
+    const today = new Date().toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' });
+    let result;
+
+    if (cfg.url && cfg.key) {
+      btn.disabled = true;
+      btn.textContent = '正在顺着语境整理...';
+      statusEl.className = 'status-msg';
+      statusEl.textContent = '最多等待 12 秒，超时会自动保留本地原句...';
+      try {
+        result = await fetchModelInsight(quote, source, cfg);
+      } catch (e) {
+        result = buildLocalFallback(quote);
+        result.comment = `（外部接口暂时未响应，已先为你完整存下原句。）`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '收进札记';
+      }
+    } else {
+      result = buildLocalFallback(quote);
+    }
+
+    notes.unshift({
+      id: 'note-' + Date.now(),
+      source: source || '随记',
+      date: today,
+      question: result.question,
+      comment: result.comment,
+      quote: quote,
+      mode: result.mode
+    });
+
+    saveNotes();
+    currentIndex = 0;
+    isAnswerOpen = true;
+    renderCard();
+
+    document.getElementById('inputQuote').value = '';
+    document.getElementById('inputSource').value = '';
+    closeAddModal();
+  }
+
+  /* 导出 / 导入备份 */
+  function exportBackup() {
+    const includeKey = document.getElementById('includeKeyChk').checked;
+    const payload = {
+      version: 4,
+      exportedAt: new Date().toISOString(),
+      notes: notes,
+      config: includeKey ? getApiConfig() : null
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `读书札记备份_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        const st = document.getElementById('cfgStatus');
+        let addedCount = 0;
+
+        if (Array.isArray(data.notes)) {
+          const existingIds = new Set(notes.map(n => n.id));
+          for (const item of data.notes) {
+            if (item && item.quote && !existingIds.has(item.id)) {
+              notes.push(item);
+              existingIds.add(item.id);
+              addedCount++;
+            }
+          }
+          saveNotes();
+          renderCard();
+        }
+
+        if (data.config && data.config.url && data.config.key) {
+          localStorage.setItem(CFG_KEY, JSON.stringify(data.config));
+          document.getElementById('cfgUrl').value = data.config.url;
+          document.getElementById('cfgKey').value = data.config.key;
+          document.getElementById('cfgModel').value = data.config.model || '';
+        }
+
+        st.className = 'status-msg';
+        st.textContent = `导入完成：新增 ${addedCount} 页札记${data.config ? '，接口配置也已同步' : ''}。`;
+      } catch (err) {
+        const st = document.getElementById('cfgStatus');
+        st.className = 'status-msg err';
+        st.textContent = '文件格式不对，无法解析。';
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  loadData();
+  renderCard();
+</script>
+</body>
+</html>
