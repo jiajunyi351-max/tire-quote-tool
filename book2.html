@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>一页札记</title>
   <style>
-    /* ==========================================================================
-       极简棉纸美学变量定义
-       ========================================================================== */
     :root {
       --bg-paper: #FAF8F5;
       --bg-card: #FFFFFF;
@@ -47,7 +44,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 主容器：适配手机单手与桌面端居中阅读 */
     .app-frame {
       width: 100%;
       max-width: 520px;
@@ -59,7 +55,6 @@
       padding-bottom: env(safe-area-inset-bottom, 12px);
     }
 
-    /* 顶部栏 */
     .top-bar {
       display: flex;
       align-items: center;
@@ -133,7 +128,6 @@
       background: var(--accent-jade);
     }
 
-    /* 横向思想维度筛选栏 */
     .category-strip {
       display: flex;
       align-items: center;
@@ -168,7 +162,6 @@
       box-shadow: 0 2px 6px rgba(31, 31, 29, 0.04);
     }
 
-    /* 纸张舞台 */
     .paper-stage {
       flex: 1;
       padding: 2px 18px 8px;
@@ -204,7 +197,6 @@
     .anim-next { animation: cardEnterNext 0.28s var(--ease-paper); }
     .anim-prev { animation: cardEnterPrev 0.28s var(--ease-paper); }
 
-    /* 卡片顶部元信息 */
     .card-header-meta {
       display: flex;
       align-items: center;
@@ -232,7 +224,6 @@
       flex-shrink: 0;
     }
 
-    /* 核心阅读区域 */
     .card-body-area {
       flex: 1;
       overflow-y: auto;
@@ -247,7 +238,6 @@
       display: none;
     }
 
-    /* 未展开时：真问题居中留白，让人停顿思考 */
     .card-body-area.folded {
       justify-content: center;
       padding: 12px 2px;
@@ -270,7 +260,6 @@
       border-bottom: 1px dashed var(--border-hairline);
     }
 
-    /* 展开后的锐评与原文出处 */
     .expanded-content {
       display: none;
       padding-top: 16px;
@@ -305,7 +294,55 @@
       color: var(--ink-secondary);
     }
 
-    /* 卡片底部微操作条 */
+    /* 关联记忆区块 */
+    .memory-links-box {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .memory-links-title {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .memory-link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .memory-link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .memory-link-item:active {
+      background: var(--bg-quote);
+    }
+
+    .memory-link-reason {
+      font-size: 11px;
+      color: var(--accent-jade);
+      flex-shrink: 0;
+    }
+
     .card-footer-bar {
       margin-top: 14px;
       padding-top: 12px;
@@ -332,7 +369,7 @@
     .card-tools {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .quiet-action {
@@ -352,7 +389,6 @@
       color: var(--danger-ink);
     }
 
-    /* 底部翻页与漫游栏 */
     .bottom-nav {
       padding: 6px 18px 2px;
       display: flex;
@@ -413,7 +449,6 @@
       flex-shrink: 0;
     }
 
-    /* 底部抽屉遮罩与面板 */
     .sheet-mask {
       position: fixed;
       inset: 0;
@@ -515,7 +550,6 @@
       border-color: var(--accent-ink);
     }
 
-    /* 思想透镜选择器网格 */
     .lens-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -578,7 +612,6 @@
       cursor: pointer;
     }
 
-    /* 轻浮层提示条（含撤销操作） */
     .toast-bar {
       position: fixed;
       bottom: calc(74px + env(safe-area-inset-bottom, 0px));
@@ -619,7 +652,6 @@
 </head>
 <body>
   <div class="app-frame">
-    <!-- 顶部栏 -->
     <header class="top-bar">
       <h1 class="brand-title">一页札记</h1>
       <div class="top-actions">
@@ -631,7 +663,6 @@
       </div>
     </header>
 
-    <!-- 顶部跨界思想分类横向轻滑动条 -->
     <nav class="category-strip" id="categoryStrip" aria-label="思想维度筛选">
       <button type="button" class="cat-chip selected" data-cat="全部">全部</button>
       <button type="button" class="cat-chip" data-cat="禅与唯识">禅与唯识</button>
@@ -640,7 +671,6 @@
       <button type="button" class="cat-chip" data-cat="电影与锐评">电影与锐评</button>
     </nav>
 
-    <!-- 棉纸卡片主舞台 -->
     <main class="paper-stage">
       <article class="paper-card" id="paperCard">
         <div class="card-header-meta">
@@ -653,19 +683,25 @@
           <div class="expanded-content" id="expandedContent">
             <p class="sharp-commentary" id="cardCommentary"></p>
             <div class="original-excerpt" id="cardExcerpt"></div>
+            <div class="memory-links-box" id="memoryLinksBox" style="display:none;">
+              <div class="memory-links-title">
+                <span>关联记忆</span>
+              </div>
+              <div class="memory-link-list" id="memoryLinkList"></div>
+            </div>
           </div>
         </div>
 
         <div class="card-footer-bar">
           <button type="button" class="expand-trigger" id="toggleExpandBtn">轻点纸面，翻开短评</button>
           <div class="card-tools">
-            <button type="button" class="quiet-action" id="deleteCardBtn">删去</button>
+            <button type="button" class="quiet-action" id="linkCardBtn">连一页</button>
+            <button type="button" class="quiet-action delete" id="deleteCardBtn">删去</button>
           </div>
         </div>
       </article>
     </main>
 
-    <!-- 底部极简翻页与随机漫游 -->
     <footer class="bottom-nav">
       <button type="button" class="nav-btn" id="prevCardBtn">← 上一页</button>
       <button type="button" class="nav-btn-roam" id="roamCardBtn">随缘漫游</button>
@@ -674,7 +710,6 @@
     <div class="page-indicator" id="pageIndicator">第 1 / 10 页</div>
   </div>
 
-  <!-- 抽屉遮罩 -->
   <div class="sheet-mask" id="sheetMask"></div>
 
   <!-- 抽屉 1：记一笔新札记 -->
@@ -714,7 +749,27 @@
     </div>
   </section>
 
-  <!-- 抽屉 2：可选模型接口配置与示例重置 -->
+  <!-- 抽屉 2：手动建立札记关联 -->
+  <section class="bottom-sheet" id="linkSheet" aria-hidden="true">
+    <div class="sheet-header">
+      <h3 class="sheet-title">和哪一页建立关联</h3>
+      <button type="button" class="sheet-close" data-close-sheet>&times;</button>
+    </div>
+    <div class="sheet-scroll">
+      <div class="subtle-hint">把当前这页和另一页你觉得气味相投、或者前后呼应的札记连起来，以后翻到这里就能直接跳过去对照。</div>
+      <div class="field-group">
+        <label class="field-label">选择另一页札记</label>
+        <select class="paper-select" id="linkTargetSelect"></select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">关联缘由（选填）</label>
+        <input type="text" class="paper-input" id="linkReasonInput" placeholder="例如：都在讲同一件事、前后想法变了" />
+      </div>
+      <button type="button" class="primary-submit" id="confirmLinkBtn">记下这条关联</button>
+    </div>
+  </section>
+
+  <!-- 抽屉 3：可选模型接口配置与示例重置 -->
   <section class="bottom-sheet" id="apiSheet" aria-hidden="true">
     <div class="sheet-header">
       <h3 class="sheet-title">接口与札记管理</h3>
@@ -722,7 +777,7 @@
     </div>
     <div class="sheet-scroll">
       <div class="subtle-hint">
-        不填任何密钥也能 0 毫秒瞬间生成札记。若填了自己的模型密钥，会调用对应大模型写出更有血肉的跨界短评；若网络超过 4 秒无响应会自动切回本地引擎，绝不卡死。
+        不填任何密钥也能 0 毫秒瞬间生成札记并自动找关联。若填了自己的模型密钥，会顺着语境写短评；若网络超过 4 秒无响应会自动切回本地引擎，绝不卡死。
       </div>
       <form id="apiConfigForm">
         <div class="field-group">
@@ -757,7 +812,6 @@
     </div>
   </section>
 
-  <!-- 底部轻提示条 -->
   <div class="toast-bar" id="toastBar">
     <span id="toastText"></span>
     <button type="button" class="toast-undo" id="toastUndoBtn" style="display:none;">撤销</button>
@@ -767,9 +821,6 @@
     const STORAGE_KEY = "yiyou_notes_cross_v1";
     const API_STORAGE_KEY = "yiyou_api_cross_v1";
 
-    // =========================================================================
-    // 内置 10 张跨界思想初始卡片
-    // =========================================================================
     const INITIAL_NOTES = [
       {
         id: "seed-01",
@@ -778,6 +829,7 @@
         question: "你恨那个让你失眠的人，可他此刻睡得正香——到底是谁在折磨你？",
         comment: "慧能祖师在广州法性寺看到两个和尚争论是风在动还是幡在动，直接点破：“不是风动，不是幡动，仁者心动。”\n\n伤害你的那件事其实早就结束了，就像一阵吹过去的风。真正让你凌晨三点还在胸口发闷的，是你自己关起门来，把那段屈辱在脑子里一遍又一遍地重新剪辑、配音、反复播放。你不肯放下手里的放映机，却天天骂风吹得太狠。",
         excerpt: "时有风吹幡动，一僧曰风动，一僧曰幡动，议论不已。惠能进曰：不是风动，不是幡动，仁者心动。",
+        links: [{ targetId: "seed-02", reason: "同看心念与投射" }],
         createdAt: 1735000010000
       },
       {
@@ -787,6 +839,7 @@
         question: "为什么越是防备某种背叛的人，最后越容易招来一模一样的剧本？",
         comment: "唯识宗讲“万法唯识”，说你眼睛看到的所谓客观世界，其实是一块被你过去所有创伤、执念熏染过的投影幕布。阿赖耶识里埋着怀疑的种子，你就会下意识地只捕捉那些印证怀疑的眼神和细节。\n\n你以为你在冷静观察别人，其实你是在拿过去的旧伤疤，给今天的新面孔化妆。你不把心底那副有色眼镜摘下来，换再多人相处，演的还是同一出老戏。",
         excerpt: "由假说我法，有种种相转，彼依识所变。一切唯有识，无心外之境。",
+        links: [{ targetId: "seed-01", reason: "同看心念与投射" }],
         createdAt: 1735000009000
       },
       {
@@ -796,6 +849,7 @@
         question: "明明算尽了机关、拼尽了全力，为什么人生最关键的转折往往还是失控？",
         comment: "现代人太迷信“我命由我不由天”，结果一遇到大病、离别或时代浪潮，整个人瞬间崩塌。净土宗讲“厌离娑婆、仗佛他力”，最慈悲的地方恰恰在于逼你承认：人这个物种，能力是有天花板的。\n\n承认自己算不过命运，不是让你躺平摆烂，而是卸下那种“我必须掌控一切”的傲慢与紧绷。把能做的事踏实做完，剩下的交给因果与时间，人反而能喘上一口真气。",
         excerpt: "世间一切事，皆有前因后果。尽人事以听天命，若一味强求妄执，反成苦海。",
+        links: [{ targetId: "seed-07", reason: "都谈算计与失控" }],
         createdAt: 1735000008000
       },
       {
@@ -805,6 +859,7 @@
         question: "如果一件事既不能帮你升职加薪，也不能拿去发朋友圈，它还值得你花一个下午吗？",
         comment: "庄子讲过一棵长在山里的奇形怪状的大树，木匠看一眼就走，嫌它做不成房梁也打不了棺材——正因为“毫无用处”，它才躲过了几百年的斧头，活成了遮天蔽日的大树。\n\n今天的人把自己活成了一台精算器，连看本书、发个呆都要问“这有什么变现价值”。你心里那块不被 KPI 考核、纯粹因为喜欢而浪费掉的时间，才是你没活成零件的最后证明。",
         excerpt: "山木自寇也，膏火自煎也。桂可食，故伐之；漆可用，故割之。人皆知有用之用，而莫知无用之用也。",
+        links: [{ targetId: "seed-09", reason: "都谈留白与不被算计" }],
         createdAt: 1735000007000
       },
       {
@@ -814,6 +869,7 @@
         question: "道理你全懂，书单存了几十本，为什么一遇到具体的事还是怂、还是乱？",
         comment: "别再用“我懂道理，只是做不到”来安慰自己了。在王阳明看来，根本不存在“懂了却做不到”这回事——你之所以没做到，本质上就是因为你根本没真懂。\n\n就像你知道吃辣椒会上火，但只有真正被辣得眼泪直流、胃里烧了一整夜的人，筷子才会自然停下来。很多人的阅读，只是用“收藏知识”的快感，来掩盖不敢去真实生活里碰壁的怯懦。",
         excerpt: "未有知而不行者。知而不行，只是未知。知之真切笃实处即是行，行之明觉精察处即是知。",
+        links: [],
         createdAt: 1735000006000
       },
       {
@@ -823,6 +879,7 @@
         question: "为什么跟亲戚朋友谈钱最伤感情，而跟陌生人签合同反而最痛快？",
         comment: "费孝通先生用“差序格局”四个字把中国人的关系网讲透了：我们的人际关系像往水里扔石头激起的一圈圈波纹，越靠近中心越讲人情，越往外越讲规则。\n\n熟人社会靠的是“今天你欠我一份情、明天我还你一份礼”的模糊账本维系；一旦你掏出计算器明码标价，就等于当面宣布“我把你当外人了”。看清这层结构，你就知道该讲规则的事别找熟人，找了熟人就别指望按合同办事。",
         excerpt: "以“己”为中心，像石子一般投入水中，和别人所联系成的社会关系，不像团体中的分子一般大家立在一个平面上的，而是像水的波纹一般，一圈圈推出去，愈推愈远，也愈推愈薄。",
+        links: [{ targetId: "seed-08", reason: "同看熟人与规则边界" }],
         createdAt: 1735000005000
       },
       {
@@ -830,4 +887,851 @@
         category: "社会与经济",
         book: "哈耶克《致命的自负》",
         question: "为什么越想把每个细节都管死、设计得完美无缺的团队或计划，死得越快？",
-        comment: "哈耶克一辈子都在戳破一个幻觉：总有聪明人以为，只要坐在办公室里把数据和规则算清楚，就能替所有人安排好最优路径
+        comment: "哈耶克一辈子都在戳破一个幻觉：总有聪明人以为，只要坐在办公室里把数据和规则算清楚，就能替所有人安排好最优路径。\n\n但真实世界里最关键的信息，全散落在千千万万个普通人此时此地的具体处境里，根本没法被写进报表。真正的秩序从来不是谁在图纸上画出来的，而是允许每个人自由试错、自然长出来的。把缝隙全堵死的系统，看似整齐，其实一碰就碎。",
+        excerpt: "文明的演进并非人类智慧预先设计的产物，而是无数人在不知不觉中遵循自发秩序、不断试错后自然生长的结果。",
+        links: [{ targetId: "seed-03", reason: "都谈算计与失控" }],
+        createdAt: 1735000004000
+      },
+      {
+        id: "seed-08",
+        category: "社会与经济",
+        book: "费孝通《乡土中国·无讼》",
+        question: "明明是你占理，为什么在很多组织里，第一个把矛盾挑明的人反而成了“不懂事”？",
+        comment: "别天真地以为所有地方都是按是非对错来运转的。在熟人圈子和讲究“一团和气”的组织里，大家真正维护的不是真相，而是表面上的体面与和平。\n\n谁把桌底下的烂账摊到台面上，谁就破坏了大家心照不宣的表演。所以先被收拾的往往不是犯错的人，而是那个喊出“皇帝没穿衣服”的人。看穿这套潜规则不是让你同流合污，而是让你在决定掀桌子前，先算清楚自己手里有没有退路。",
+        excerpt: "在乡土社会里，一发现了有人破坏规矩，大家看作是整个礼治秩序的破绽，打官司不仅丢脸，更意味着教化失败。",
+        links: [{ targetId: "seed-06", reason: "同看熟人与规则边界" }],
+        createdAt: 1735000003000
+      },
+      {
+        id: "seed-09",
+        category: "电影与锐评",
+        book: "维姆·文德斯 · 电影时间美学",
+        question: "为什么现在短视频三秒一个反转，看完脑子却空得像被洗劫过，而一部几乎没台词的老电影却能让你记十年？",
+        comment: "高密度剪辑就像往你嘴里强行塞高糖零食，每一秒都在刺激神经，却根本不给你咀嚼和消化的时间。\n\n像文德斯或贾木许的电影，镜头常常对着一条空旷的公路、一列晃动的火车多停十几秒——那十几秒看似“什么都没发生”，其实是在把时间还给你，让你自己的记忆和孤独慢慢渗进画面里。人这辈子真正长进骨头里的东西，全发生在那些不被效率催促的留白里。",
+        excerpt: "电影最动人的时刻，往往不是剧情推进的那一秒，而是摄影机在人物沉默之后多停留的那几秒钟。",
+        links: [{ targetId: "seed-04", reason: "都谈留白与不被算计" }],
+        createdAt: 1735000002000
+      },
+      {
+        id: "seed-10",
+        category: "电影与锐评",
+        book: "现代生活观察",
+        question: "你以为你在花钱买自由和松弛感，为什么购物车清空得越勤，周末越觉得无聊？",
+        comment: "当你把周一到周五活成了一场纯粹的忍耐，周末的消费就不再是享受，而成了给疲惫大脑打的一针止痛剂。\n\n商家把“露营、咖啡、精致小确幸”打包成商品卖给你，让你误以为买了道具就拥有了生活。可等快递拆完、照片发完，星期天晚上的空虚感照样准时敲门。真正的松弛感从来不是花钱买来的，而是你终于敢对那些消耗你的人和事说一句“我不奉陪了”。",
+        excerpt: "当劳动彻底异化为换取报酬的苦役，人的闲暇与消费也随之沦为维持下一轮劳作的补偿机制。",
+        links: [],
+        createdAt: 1735000001000
+      }
+    ];
+
+    const LENS_META = {
+      random: { label: "🎲 随缘盲盒", category: "电影与锐评" },
+      zen: { label: "🪷 禅机 / 唯识", category: "禅与唯识" },
+      tao: { label: "🏮 儒道 / 净土", category: "儒道与净土" },
+      society: { label: "🔍 社会 / 经济", category: "社会与经济" },
+      sharp: { label: "🔥 锐评 / 破局", category: "电影与锐评" },
+      cinema: { label: "🎬 电影 / 哲思", category: "电影与锐评" }
+    };
+
+    let notes = [];
+    let currentCategory = "全部";
+    let activeNoteId = null;
+    let isExpanded = false;
+    let selectedLens = "random";
+    let lastDeletedRecord = null;
+
+    let apiConfig = {
+      provider: "gemini",
+      baseUrl: "",
+      modelName: "",
+      apiKey: ""
+    };
+
+    function initStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            notes = parsed.map(n => ({ ...n, links: Array.isArray(n.links) ? n.links : [] }));
+          }
+        }
+      } catch (e) {}
+
+      if (notes.length === 0) {
+        notes = JSON.parse(JSON.stringify(INITIAL_NOTES));
+        saveNotes();
+      }
+
+      try {
+        const rawApi = localStorage.getItem(API_STORAGE_KEY);
+        if (rawApi) {
+          apiConfig = { ...apiConfig, ...JSON.parse(rawApi) };
+        }
+      } catch (e) {}
+    }
+
+    function saveNotes() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      } catch (e) {}
+    }
+
+    function saveApiConfig() {
+      try {
+        localStorage.setItem(API_STORAGE_KEY, JSON.stringify(apiConfig));
+      } catch (e) {}
+      updateApiIndicators();
+    }
+
+    function updateApiIndicators() {
+      const hasKey = Boolean(apiConfig.apiKey && apiConfig.apiKey.trim());
+      const dot = document.getElementById("apiStatusDot");
+      const hint = document.getElementById("engineHint");
+      if (hasKey) {
+        dot.classList.add("active");
+        hint.textContent = "已接通自定义接口：会顺着语境写短评，并自动把库里相关的旧札记串起来（超 4 秒自动切回本地）。";
+      } else {
+        dot.classList.remove("active");
+        hint.textContent = "当前使用本地自由变奏与关联引擎：不联网、0 毫秒生成，并自动在已有札记里找相通之处。";
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message, allowUndo = false) {
+      const bar = document.getElementById("toastBar");
+      const text = document.getElementById("toastText");
+      const undoBtn = document.getElementById("toastUndoBtn");
+
+      text.textContent = message;
+      undoBtn.style.display = allowUndo ? "inline-block" : "none";
+      bar.classList.add("show");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        bar.classList.remove("show");
+      }, allowUndo ? 3600 : 2000);
+    }
+
+    document.getElementById("toastUndoBtn").addEventListener("click", () => {
+      if (!lastDeletedRecord) return;
+      notes.splice(lastDeletedRecord.index, 0, lastDeletedRecord.note);
+      activeNoteId = lastDeletedRecord.note.id;
+      lastDeletedRecord = null;
+      saveNotes();
+      document.getElementById("toastBar").classList.remove("show");
+      renderCard("anim-prev");
+    });
+
+    function getFilteredNotes() {
+      if (currentCategory === "全部") return notes;
+      return notes.filter(n => n.category === currentCategory);
+    }
+
+    function formatBookName(raw) {
+      const clean = (raw || "").trim().replace(/[《》]/g, "");
+      return clean ? `《${clean}》` : "随手记";
+    }
+
+    function jumpToNote(targetId) {
+      const found = notes.find(n => n.id === targetId);
+      if (!found) {
+        showToast("那页札记已经被删掉了");
+        return;
+      }
+      if (currentCategory !== "全部" && currentCategory !== found.category) {
+        currentCategory = "全部";
+        document.querySelectorAll(".cat-chip").forEach(btn => {
+          btn.classList.toggle("selected", btn.dataset.cat === "全部");
+        });
+      }
+      activeNoteId = found.id;
+      isExpanded = true;
+      renderCard("anim-next");
+    }
+
+    function renderMemoryLinks(item) {
+      const box = document.getElementById("memoryLinksBox");
+      const listEl = document.getElementById("memoryLinkList");
+      const links = Array.isArray(item.links) ? item.links : [];
+
+      if (links.length === 0) {
+        box.style.display = "none";
+        listEl.innerHTML = "";
+        return;
+      }
+
+      const validItems = links
+        .map(l => ({ ...l, target: notes.find(n => n.id === l.targetId) }))
+        .filter(x => Boolean(x.target));
+
+      if (validItems.length === 0) {
+        box.style.display = "none";
+        listEl.innerHTML = "";
+        return;
+      }
+
+      box.style.display = "block";
+      listEl.innerHTML = "";
+      validItems.forEach(entry => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "memory-link-item";
+        const labelText = `${entry.target.book || "随手记"} · ${entry.target.question}`;
+        const spanTitle = document.createElement("span");
+        spanTitle.textContent = labelText.length > 34 ? labelText.slice(0, 34) + "…" : labelText;
+        spanTitle.style.overflow = "hidden";
+        spanTitle.style.textOverflow = "ellipsis";
+        spanTitle.style.whiteSpace = "nowrap";
+
+        const spanReason = document.createElement("span");
+        spanReason.className = "memory-link-reason";
+        spanReason.textContent = entry.reason || "相关";
+
+        btn.appendChild(spanTitle);
+        btn.appendChild(spanReason);
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          jumpToNote(entry.target.id);
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    function renderCard(animClass = "") {
+      const list = getFilteredNotes();
+      const cardEl = document.getElementById("paperCard");
+      const bodyArea = document.getElementById("cardBodyArea");
+      const toggleBtn = document.getElementById("toggleExpandBtn");
+      const deleteBtn = document.getElementById("deleteCardBtn");
+      const linkBtn = document.getElementById("linkCardBtn");
+
+      if (list.length === 0) {
+        activeNoteId = null;
+        document.getElementById("cardBook").textContent = "空白书页";
+        document.getElementById("cardCategory").textContent = currentCategory;
+        document.getElementById("cardQuestion").textContent = `「${currentCategory}」这一栏里还没收进札记`;
+        document.getElementById("cardCommentary").textContent = "点右上角「+ 记一笔」，粘贴一段书摘或想法，就能立刻生成一页新札记。";
+        document.getElementById("cardExcerpt").style.display = "none";
+        document.getElementById("memoryLinksBox").style.display = "none";
+        bodyArea.classList.remove("folded");
+        toggleBtn.style.visibility = "hidden";
+        deleteBtn.style.visibility = "hidden";
+        linkBtn.style.visibility = "hidden";
+        document.getElementById("pageIndicator").textContent = "0 页";
+        return;
+      }
+
+      toggleBtn.style.visibility = "visible";
+      deleteBtn.style.visibility = "visible";
+      linkBtn.style.visibility = "visible";
+
+      let idx = list.findIndex(item => item.id === activeNoteId);
+      if (idx === -1) {
+        idx = 0;
+        activeNoteId = list[0].id;
+        isExpanded = false;
+      }
+
+      const item = list[idx];
+      document.getElementById("cardBook").textContent = item.book || "随手记";
+      document.getElementById("cardCategory").textContent = item.category || "电影与锐评";
+      document.getElementById("cardQuestion").textContent = item.question;
+      document.getElementById("cardCommentary").textContent = item.comment;
+
+      const excerptEl = document.getElementById("cardExcerpt");
+      if (item.excerpt && item.excerpt.trim()) {
+        excerptEl.style.display = "block";
+        excerptEl.textContent = `原句：${item.excerpt.trim()}`;
+      } else {
+        excerptEl.style.display = "none";
+      }
+
+      renderMemoryLinks(item);
+
+      bodyArea.classList.toggle("folded", !isExpanded);
+      if (isExpanded) {
+        bodyArea.scrollTop = 0;
+      }
+      toggleBtn.textContent = isExpanded ? "收起短评" : "轻点纸面，翻开短评";
+      document.getElementById("pageIndicator").textContent = `第 ${idx + 1} / ${list.length} 页`;
+
+      if (animClass) {
+        cardEl.classList.remove("anim-next", "anim-prev");
+        void cardEl.offsetWidth;
+        cardEl.classList.add(animClass);
+      }
+    }
+
+    function stepCard(delta) {
+      const list = getFilteredNotes();
+      if (list.length <= 1) return;
+      const idx = list.findIndex(item => item.id === activeNoteId);
+      const nextIdx = (idx + delta + list.length) % list.length;
+      activeNoteId = list[nextIdx].id;
+      isExpanded = false;
+      renderCard(delta > 0 ? "anim-next" : "anim-prev");
+    }
+
+    function roamRandomCard() {
+      const pool = notes.filter(item => item.id !== activeNoteId);
+      if (pool.length === 0) {
+        isExpanded = !isExpanded;
+        renderCard("anim-next");
+        return;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      if (currentCategory !== "全部" && chosen.category !== currentCategory) {
+        currentCategory = "全部";
+        document.querySelectorAll(".cat-chip").forEach(btn => {
+          btn.classList.toggle("selected", btn.dataset.cat === "全部");
+        });
+      }
+      activeNoteId = chosen.id;
+      isExpanded = false;
+      renderCard("anim-next");
+    }
+
+    // =========================================================================
+    // 自动在已有札记里寻找关联记忆
+    // =========================================================================
+    function extractTokens(text) {
+      const cleaned = (text || "").replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, " ");
+      const words = cleaned.split(/\s+/).filter(Boolean);
+      const tokens = new Set();
+      for (const w of words) {
+        if (w.length >= 2) tokens.add(w.slice(0, 6));
+        if (w.length >= 2) {
+          for (let i = 0; i < w.length - 1; i++) {
+            tokens.add(w.slice(i, i + 2));
+          }
+        }
+      }
+      return tokens;
+    }
+
+    function findRelatedMemories(newNote, existingList) {
+      const newTokens = extractTokens(`${newNote.book} ${newNote.excerpt} ${newNote.question}`);
+      const cleanNewBook = (newNote.book || "").replace(/[《》\s]/g, "");
+
+      const scored = existingList.map(old => {
+        let score = 0;
+        let reason = "";
+
+        const cleanOldBook = (old.book || "").replace(/[《》\s]/g, "");
+        if (cleanNewBook && cleanOldBook && cleanNewBook === cleanOldBook) {
+          score += 6;
+          reason = "同一出处";
+        }
+
+        const oldTokens = extractTokens(`${old.book} ${old.excerpt} ${old.question}`);
+        let overlap = 0;
+        newTokens.forEach(tk => {
+          if (oldTokens.has(tk)) overlap++;
+        });
+        if (overlap > 0) {
+          score += overlap;
+          if (!reason) reason = "词句相通";
+        }
+
+        if (old.category === newNote.category) {
+          score += 1.5;
+          if (!reason) reason = `同属${old.category}`;
+        }
+
+        return { old, score, reason: reason || "旧札记照应" };
+      });
+
+      return scored
+        .filter(x => x.score >= 2)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 2)
+        .map(x => ({ targetId: x.old.id, reason: x.reason }));
+    }
+
+    function attachBidirectionalLinks(newNote, links) {
+      newNote.links = links;
+      for (const lk of links) {
+        const target = notes.find(n => n.id === lk.targetId);
+        if (!target) continue;
+        if (!Array.isArray(target.links)) target.links = [];
+        const already = target.links.some(x => x.targetId === newNote.id);
+        if (!already) {
+          target.links.unshift({ targetId: newNote.id, reason: lk.reason });
+          if (target.links.length > 4) target.links.pop();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 本地自由变奏引擎
+    // =========================================================================
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateLocalInsight(rawExcerpt, rawBook, lensKey) {
+      const cleanText = rawExcerpt.replace(/\s+/g, " ").trim();
+      const actualLens = lensKey === "random"
+        ? pickRandom(["zen", "tao", "society", "sharp", "cinema"])
+        : lensKey;
+
+      let bookTitle = rawBook.trim();
+      if (!bookTitle) {
+        const match = cleanText.match(/《([^》]{1,24})》/);
+        bookTitle = match ? `《${match[1]}》` : "";
+      } else {
+        bookTitle = formatBookName(bookTitle);
+      }
+
+      const clauses = cleanText
+        .split(/[，,。！？!?；;\n]+/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 2);
+
+      const firstClause = clauses[0] || cleanText;
+      const lastClause = clauses[clauses.length - 1] || firstClause;
+      const shortAnchor = (lastClause.length >= 4 && lastClause !== firstClause ? lastClause : firstClause)
+        .replace(/[“”"'《》]/g, "")
+        .slice(0, 18);
+
+      const finalBook = bookTitle || "随手札记";
+      const category = LENS_META[actualLens].category;
+
+      const questionBank = {
+        zen: [
+          `如果把“${shortAnchor}”这件事抽离出来，心里的那阵紧绷还在吗？`,
+          `“${shortAnchor}”落到实处时，究竟哪一步是自己在跟自己较劲？`,
+          `当念头退潮之后，“${shortAnchor}”还剩下什么？`
+        ],
+        tao: [
+          `到了“${shortAnchor}”这一步，硬扛和顺着走，哪边更省力？`,
+          `有些事急不来，可“${shortAnchor}”里到底有多少是我们自己添的急？`,
+          `把“${shortAnchor}”放长一点看，今天卡住的地方还算事吗？`
+        ],
+        society: [
+          `“${shortAnchor}”摆在台面上是一回事，落到具体人际和利益里又是另一回事？`,
+          `看“${shortAnchor}”不能只听怎么说，得看谁在承担代价、谁在占便宜？`,
+          `放到熟人与规则的交界处，“${shortAnchor}”最容易在哪个环节走样？`
+        ],
+        sharp: [
+          `“${shortAnchor}”听起来挺顺耳，可真照着做，代价算清楚了吗？`,
+          `别急着点头，“${shortAnchor}”里藏着哪句没说透的话？`,
+          `换个角度看，“${shortAnchor}”是不是把问题说轻了？`
+        ],
+        cinema: [
+          `如果把“${shortAnchor}”留白十秒，画面里最先安静下来的会是什么？`,
+          `“${shortAnchor}”像是一场戏的开场，还是已经快到尾声了？`,
+          `不急着下结论，就停在“${shortAnchor}”这一下，你能听见什么？`
+        ]
+      };
+
+      const commentBank = {
+        zen: [
+          `很多时候我们以为困住自己的是处境，其实只是把“${shortAnchor}”反复握在手里不肯松开。先看清是眼前的事，还是心里的念头在起浪。`,
+          `心一乱，看什么都像在逼自己做决定。“${shortAnchor}”这层意思，不妨先放一放，等情绪平下来再看它原本的样子。`
+        ],
+        tao: [
+          `能动的地方尽力，动不了的地方认清分寸。围绕“${shortAnchor}”折腾半天，有时不是办法不够，而是用力方向反了。`,
+          `人总想把每一步都踩准，可生活偏偏喜欢留出意外。“${shortAnchor}”留给我们的，或许正是少一点执念的余地。`
+        ],
+        society: [
+          `话可以讲得很满，但实际运转起来总要看人与人之间的位置和边界。“${shortAnchor}”放到具体场景里，往往比纸面上复杂得多。`,
+          `别把表面客套当成全部事实。顺着“${shortAnchor}”往下摸一摸，真正起作用的规矩和利益通常藏在细节里。`
+        ],
+        sharp: [
+          `顺耳的话听着舒服，但真要落地还得看经不经得起折腾。“${shortAnchor}”要是只停留在嘴上，再漂亮也只是空转。`,
+          `有些道理听起来像解药，其实只是换了个说法劝你忍耐。对“${shortAnchor}”多留半步，别太快被它带着走。`
+        ],
+        cinema: [
+          `不急着给答案，有时候反而能看清更多东西。“${shortAnchor}”就像镜头停在空荡荡的房间里，声音不大，但余味很长。`,
+          `生活里真正让人记住的，往往不是高潮那一下，而是前后的停顿。“${shortAnchor}”值得单独留出来多看两眼。`
+        ]
+      };
+
+      return {
+        category,
+        book: finalBook,
+        question: pickRandom(questionBank[actualLens]),
+        comment: pickRandom(commentBank[actualLens]),
+        excerpt: cleanText
+      };
+    }
+
+    async function buildNoteWithEngine(rawExcerpt, rawBook, lensKey) {
+      const localResult = generateLocalInsight(rawExcerpt, rawBook, lensKey);
+      const key = (apiConfig.apiKey || "").trim();
+
+      if (!key) {
+        return { data: localResult, mode: "local" };
+      }
+
+      const lensInstructions = {
+        random: "随机挑一个最自然的角度切入，不要每次都用同一种开头或句式。",
+        zen: "带一点禅宗或唯识的觉察感，但不装腔作势，不喊口号。",
+        tao: "带一点顺势、留白与分寸感，平实不端着。",
+        society: "从人与人、规则、现实处境的角度看，克制、不讲空话。",
+        sharp: "直接、干脆，点出话里容易被忽略的张力或反面，不说教。",
+        cinema: "像看电影镜头一样捕捉画面感、停顿和情绪，不急着总结大道理。"
+      };
+
+      const systemPrompt = `你是一个正常、克制、不套模板的读书札记助手。
+请根据用户贴入的一段话，顺着它的具体意思写一条札记。
+要求：
+1. 每次的句式、开头和结构都要自然变化，绝对不要用千篇一律的套话或固定八股结构。
+2. 禁止用“底层逻辑、赋能、抓手、闭环、首先、其次、综上所述”这类词。
+3. 严禁说教、鸡汤或强行拔高。
+4. 严格返回 JSON 对象：
+   - "category": 必须从 ["禅与唯识", "儒道与净土", "社会与经济", "电影与锐评"] 中选一个
+   - "book": 出处或书名（如《乡土中国》，无则写"随手记"）
+   - "question": 1 句自然的追问（35字以内，每次问法要有变化）
+   - "comment": 1 到 2 句短评（80字以内，像真人随手写下的批注）
+视角倾向：${lensInstructions[lensKey] || lensInstructions.random}`;
+
+      const userPrompt = `出处：${rawBook || "未填"}\n内容：${rawExcerpt}`;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+      try {
+        let jsonText = "";
+        if (apiConfig.provider === "gemini") {
+          const model = (apiConfig.modelName || "").trim() || "gemini-2.5-flash";
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const response = await fetch(url, {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ parts: [{ text: userPrompt }] }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                responseSchema: {
+                  type: "OBJECT",
+                  properties: {
+                    category: { type: "STRING" },
+                    book: { type: "STRING" },
+                    question: { type: "STRING" },
+                    comment: { type: "STRING" }
+                  },
+                  required: ["category", "book", "question", "comment"]
+                }
+              }
+            })
+          });
+          if (!response.ok) throw new Error("API status " + response.status);
+          const payload = await response.json();
+          jsonText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        } else {
+          const base = ((apiConfig.baseUrl || "").trim() || "https://api.openai.com/v1").replace(/\/+$/, "");
+          const model = (apiConfig.modelName || "").trim() || "gpt-4o-mini";
+          const response = await fetch(`${base}/chat/completions`, {
+            method: "POST",
+            signal: controller.signal,
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${key}`
+            },
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userPrompt }
+              ],
+              response_format: { type: "json_object" }
+            })
+          });
+          if (!response.ok) throw new Error("API status " + response.status);
+          const payload = await response.json();
+          jsonText = payload?.choices?.[0]?.message?.content || "";
+        }
+
+        clearTimeout(timeoutId);
+        const parsed = JSON.parse(jsonText);
+        const validCategories = ["禅与唯识", "儒道与净土", "社会与经济", "电影与锐评"];
+
+        if (parsed && parsed.question && parsed.comment) {
+          return {
+            mode: "api",
+            data: {
+              category: validCategories.includes(parsed.category) ? parsed.category : localResult.category,
+              book: rawBook.trim() ? formatBookName(rawBook) : (parsed.book || localResult.book),
+              question: parsed.question.trim(),
+              comment: parsed.comment.trim(),
+              excerpt: rawExcerpt.trim()
+            }
+          };
+        }
+      } catch (err) {
+        clearTimeout(timeoutId);
+      }
+
+      return { data: localResult, mode: "fallback" };
+    }
+
+    // =========================================================================
+    // 交互事件绑定
+    // =========================================================================
+    const sheetMask = document.getElementById("sheetMask");
+
+    function openSheet(sheetId) {
+      closeAllSheets();
+      sheetMask.classList.add("visible");
+      const el = document.getElementById(sheetId);
+      if (el) el.classList.add("visible");
+    }
+
+    function closeAllSheets() {
+      sheetMask.classList.remove("visible");
+      document.querySelectorAll(".bottom-sheet").forEach(s => s.classList.remove("visible"));
+    }
+
+    sheetMask.addEventListener("click", closeAllSheets);
+    document.querySelectorAll("[data-close-sheet]").forEach(btn => {
+      btn.addEventListener("click", closeAllSheets);
+    });
+
+    document.getElementById("categoryStrip").addEventListener("click", (e) => {
+      const chip = e.target.closest(".cat-chip");
+      if (!chip) return;
+      currentCategory = chip.dataset.cat;
+      document.querySelectorAll(".cat-chip").forEach(c => c.classList.remove("selected"));
+      chip.classList.add("selected");
+      isExpanded = false;
+      renderCard("anim-next");
+    });
+
+    document.getElementById("cardBodyArea").addEventListener("click", () => {
+      if (getFilteredNotes().length === 0) return;
+      isExpanded = !isExpanded;
+      renderCard();
+    });
+
+    document.getElementById("toggleExpandBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (getFilteredNotes().length === 0) return;
+      isExpanded = !isExpanded;
+      renderCard();
+    });
+
+    // 手动关联另一页札记
+    document.getElementById("linkCardBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!activeNoteId) return;
+      const candidates = notes.filter(n => n.id !== activeNoteId);
+      if (candidates.length === 0) {
+        showToast("还没有其他札记可以关联");
+        return;
+      }
+      const selectEl = document.getElementById("linkTargetSelect");
+      selectEl.innerHTML = "";
+      candidates.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        const text = `${c.book || "随手记"}：${c.question}`;
+        opt.textContent = text.length > 36 ? text.slice(0, 36) + "…" : text;
+        selectEl.appendChild(opt);
+      });
+      document.getElementById("linkReasonInput").value = "";
+      openSheet("linkSheet");
+    });
+
+    document.getElementById("confirmLinkBtn").addEventListener("click", () => {
+      const targetId = document.getElementById("linkTargetSelect").value;
+      const reason = document.getElementById("linkReasonInput").value.trim() || "手动关联";
+      const current = notes.find(n => n.id === activeNoteId);
+      if (!current || !targetId) return;
+
+      if (!Array.isArray(current.links)) current.links = [];
+      current.links = current.links.filter(l => l.targetId !== targetId);
+      current.links.unshift({ targetId, reason });
+      if (current.links.length > 4) current.links.pop();
+
+      const target = notes.find(n => n.id === targetId);
+      if (target) {
+        if (!Array.isArray(target.links)) target.links = [];
+        target.links = target.links.filter(l => l.targetId !== current.id);
+        target.links.unshift({ targetId: current.id, reason });
+        if (target.links.length > 4) target.links.pop();
+      }
+
+      saveNotes();
+      closeAllSheets();
+      isExpanded = true;
+      renderCard();
+      showToast("已记下这条关联");
+    });
+
+    document.getElementById("deleteCardBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!activeNoteId) return;
+      const globalIdx = notes.findIndex(n => n.id === activeNoteId);
+      if (globalIdx === -1) return;
+
+      const listBefore = getFilteredNotes();
+      const localIdx = listBefore.findIndex(n => n.id === activeNoteId);
+
+      const [removed] = notes.splice(globalIdx, 1);
+      lastDeletedRecord = { note: removed, index: globalIdx };
+      saveNotes();
+
+      const listAfter = getFilteredNotes();
+      if (listAfter.length > 0) {
+        activeNoteId = listAfter[Math.min(localIdx, listAfter.length - 1)].id;
+      } else {
+        activeNoteId = null;
+      }
+      isExpanded = false;
+      renderCard("anim-next");
+      showToast("已翻去这一页", true);
+    });
+
+    document.getElementById("prevCardBtn").addEventListener("click", () => stepCard(-1));
+    document.getElementById("nextCardBtn").addEventListener("click", () => stepCard(1));
+    document.getElementById("roamCardBtn").addEventListener("click", roamRandomCard);
+
+    document.getElementById("lensGrid").addEventListener("click", (e) => {
+      const opt = e.target.closest(".lens-option");
+      if (!opt) return;
+      selectedLens = opt.dataset.lens;
+      document.querySelectorAll(".lens-option").forEach(o => o.classList.remove("active"));
+      opt.classList.add("active");
+    });
+
+    document.getElementById("openAddBtn").addEventListener("click", () => {
+      openSheet("addSheet");
+      setTimeout(() => document.getElementById("inputExcerpt").focus(), 200);
+    });
+
+    document.getElementById("addNoteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const excerpt = document.getElementById("inputExcerpt").value.trim();
+      const book = document.getElementById("inputBook").value.trim();
+      if (!excerpt) return;
+
+      const submitBtn = document.getElementById("submitNoteBtn");
+      const origLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = apiConfig.apiKey ? "正在撰写短评..." : "正在收进札记...";
+
+      try {
+        const result = await buildNoteWithEngine(excerpt, book, selectedLens);
+        const created = {
+          id: "note-" + Date.now(),
+          ...result.data,
+          links: [],
+          createdAt: Date.now()
+        };
+
+        const foundLinks = findRelatedMemories(created, notes);
+        attachBidirectionalLinks(created, foundLinks);
+
+        notes.unshift(created);
+        saveNotes();
+        e.target.reset();
+        closeAllSheets();
+
+        if (currentCategory !== "全部" && currentCategory !== created.category) {
+          currentCategory = "全部";
+          document.querySelectorAll(".cat-chip").forEach(c => {
+            c.classList.toggle("selected", c.dataset.cat === "全部");
+          });
+        }
+
+        activeNoteId = created.id;
+        isExpanded = true;
+        renderCard("anim-next");
+
+        if (foundLinks.length > 0) {
+          showToast(`已收进札记，并找到 ${foundLinks.length} 条相关旧页`);
+        } else if (result.mode === "fallback") {
+          showToast("接口响应超时，已自动用本地引擎收好");
+        } else {
+          showToast(result.mode === "api" ? "已写好一页新札记" : "已收进札记");
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
+      }
+    });
+
+    document.getElementById("openApiBtn").addEventListener("click", () => {
+      document.getElementById("cfgProvider").value = apiConfig.provider || "gemini";
+      document.getElementById("cfgBaseUrl").value = apiConfig.baseUrl || "";
+      document.getElementById("cfgModelName").value = apiConfig.modelName || "";
+      document.getElementById("cfgApiKey").value = apiConfig.apiKey || "";
+      document.getElementById("cfgUrlGroup").style.display = apiConfig.provider === "openai" ? "block" : "none";
+      openSheet("apiSheet");
+    });
+
+    document.getElementById("cfgProvider").addEventListener("change", (e) => {
+      document.getElementById("cfgUrlGroup").style.display = e.target.value === "openai" ? "block" : "none";
+    });
+
+    document.getElementById("apiConfigForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      apiConfig.provider = document.getElementById("cfgProvider").value;
+      apiConfig.baseUrl = document.getElementById("cfgBaseUrl").value.trim();
+      apiConfig.modelName = document.getElementById("cfgModelName").value.trim();
+      apiConfig.apiKey = document.getElementById("cfgApiKey").value.trim();
+      saveApiConfig();
+      closeAllSheets();
+      showToast(apiConfig.apiKey ? "接口已保存" : "已切回本地引擎");
+    });
+
+    document.getElementById("clearApiBtn").addEventListener("click", () => {
+      apiConfig = { provider: "gemini", baseUrl: "", modelName: "", apiKey: "" };
+      saveApiConfig();
+      document.getElementById("cfgBaseUrl").value = "";
+      document.getElementById("cfgModelName").value = "";
+      document.getElementById("cfgApiKey").value = "";
+      showToast("已清空接口密钥");
+    });
+
+    document.getElementById("resetSeedsBtn").addEventListener("click", () => {
+      const existingIds = new Set(notes.map(n => n.id));
+      let restoredCount = 0;
+      for (let i = INITIAL_NOTES.length - 1; i >= 0; i--) {
+        if (!existingIds.has(INITIAL_NOTES[i].id)) {
+          notes.push(JSON.parse(JSON.stringify(INITIAL_NOTES[i])));
+          restoredCount++;
+        }
+      }
+      if (restoredCount === 0) {
+        notes = JSON.parse(JSON.stringify(INITIAL_NOTES));
+      }
+      saveNotes();
+      closeAllSheets();
+      activeNoteId = notes[0].id;
+      isExpanded = false;
+      renderCard("anim-next");
+      showToast("已恢复初始 10 页跨界思想札记");
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const paperCard = document.getElementById("paperCard");
+
+    paperCard.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    paperCard.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+        if (dx < 0) stepCard(1);
+        else stepCard(-1);
+      }
+    }, { passive: true });
+
+    initStorage();
+    updateApiIndicators();
+    renderCard();
+  </script>
+</body>
+</html>
