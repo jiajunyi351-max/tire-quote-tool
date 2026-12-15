@@ -44,7 +44,7 @@
 
     .app-frame {
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       height: 100%;
       margin: 0 auto;
       display: flex;
@@ -53,66 +53,82 @@
       padding-bottom: env(safe-area-inset-bottom, 12px);
     }
 
+    /* 顶部栏 */
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px 12px;
+      padding: 12px 18px 10px;
       flex-shrink: 0;
+      gap: 8px;
     }
 
     .brand-title {
       font-family: var(--font-serif);
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    /* 单页 / 科技树切换胶囊 */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-paper);
+    }
+
+    .mode-tab.active {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(31, 31, 29, 0.08);
     }
 
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .pill-btn {
-      height: 34px;
-      padding: 0 13px;
+      height: 32px;
+      padding: 0 11px;
       border-radius: 999px;
       border: 1px solid var(--border-hairline);
       background: var(--bg-card);
       color: var(--ink-secondary);
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: transform 0.14s var(--ease-paper), background-color 0.18s ease;
-    }
-
-    .pill-btn:active {
-      transform: scale(0.96);
-      background: var(--bg-subtle);
+      gap: 5px;
     }
 
     .pill-btn-dark {
-      height: 34px;
-      padding: 0 15px;
+      height: 32px;
+      padding: 0 13px;
       border-radius: 999px;
       border: 1px solid var(--accent-ink);
       background: var(--accent-ink);
       color: #FAF8F5;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      transition: transform 0.14s var(--ease-paper), opacity 0.18s ease;
-    }
-
-    .pill-btn-dark:active {
-      transform: scale(0.96);
-      opacity: 0.88;
     }
 
     .api-indicator {
@@ -124,6 +140,18 @@
 
     .api-indicator.active {
       background: var(--accent-jade);
+    }
+
+    /* 单页阅读视图 */
+    .single-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .single-view.hidden {
+      display: none;
     }
 
     .paper-stage {
@@ -140,7 +168,7 @@
       border: 1px solid var(--border-hairline);
       border-radius: 22px;
       box-shadow: var(--shadow-paper);
-      padding: 24px 22px 18px;
+      padding: 22px 22px 16px;
       display: flex;
       flex-direction: column;
       min-height: 0;
@@ -149,24 +177,24 @@
     }
 
     @keyframes cardEnterNext {
-      from { opacity: 0; transform: translateX(18px); }
+      from { opacity: 0; transform: translateX(16px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
     @keyframes cardEnterPrev {
-      from { opacity: 0; transform: translateX(-18px); }
+      from { opacity: 0; transform: translateX(-16px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
-    .anim-next { animation: cardEnterNext 0.28s var(--ease-paper); }
-    .anim-prev { animation: cardEnterPrev 0.28s var(--ease-paper); }
+    .anim-next { animation: cardEnterNext 0.26s var(--ease-paper); }
+    .anim-prev { animation: cardEnterPrev 0.26s var(--ease-paper); }
 
     .card-header-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       flex-shrink: 0;
     }
 
@@ -176,7 +204,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 82%;
+      max-width: 80%;
     }
 
     .page-num-mini {
@@ -201,30 +229,52 @@
 
     .card-body-area.folded {
       justify-content: center;
-      padding: 12px 2px;
+      padding: 10px 2px;
+    }
+
+    /* 札记精炼题名 */
+    .note-headline {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent-warm);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .note-headline::before {
+      content: "";
+      display: inline-block;
+      width: 14px;
+      height: 1.5px;
+      background: var(--accent-warm);
+      opacity: 0.65;
+      flex-shrink: 0;
     }
 
     .core-question {
       font-family: var(--font-serif);
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
-      line-height: 1.65;
+      line-height: 1.62;
       color: var(--ink-primary);
       letter-spacing: 0.01em;
-      transition: font-size 0.22s var(--ease-paper);
     }
 
     .card-body-area:not(.folded) .core-question {
-      font-size: 18.5px;
-      line-height: 1.54;
-      padding-bottom: 16px;
+      font-size: 18px;
+      line-height: 1.52;
+      padding-bottom: 14px;
       border-bottom: 1px dashed var(--border-hairline);
     }
 
     .expanded-content {
       display: none;
-      padding-top: 16px;
-      animation: fadeReveal 0.3s var(--ease-paper);
+      padding-top: 14px;
+      animation: fadeReveal 0.25s var(--ease-paper);
     }
 
     .card-body-area:not(.folded) .expanded-content {
@@ -232,32 +282,31 @@
     }
 
     @keyframes fadeReveal {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .sharp-commentary {
-      font-size: 15.5px;
-      line-height: 1.88;
+      font-size: 15px;
+      line-height: 1.85;
       color: var(--ink-primary);
       white-space: pre-line;
-      letter-spacing: 0.01em;
     }
 
     .original-excerpt {
-      margin-top: 18px;
-      padding: 12px 14px;
+      margin-top: 16px;
+      padding: 11px 13px;
       background: var(--bg-quote);
       border-left: 2px solid var(--border-strong);
       border-radius: 0 10px 10px 0;
       font-size: 12.5px;
-      line-height: 1.68;
+      line-height: 1.65;
       color: var(--ink-secondary);
     }
 
     .memory-links-box {
       margin-top: 14px;
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: 12px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-hairline);
@@ -290,10 +339,6 @@
       text-align: left;
     }
 
-    .memory-link-item:active {
-      background: var(--bg-quote);
-    }
-
     .memory-link-reason {
       font-size: 11px;
       color: var(--accent-jade);
@@ -301,8 +346,8 @@
     }
 
     .card-footer-bar {
-      margin-top: 14px;
-      padding-top: 12px;
+      margin-top: 12px;
+      padding-top: 11px;
       border-top: 1px solid var(--border-hairline);
       display: flex;
       align-items: center;
@@ -323,7 +368,7 @@
     .card-tools {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .quiet-action {
@@ -335,16 +380,12 @@
       padding: 4px 2px;
     }
 
-    .quiet-action:active {
-      color: var(--ink-primary);
-    }
-
     .quiet-action.delete:active {
       color: var(--danger-ink);
     }
 
     .bottom-nav {
-      padding: 6px 18px 4px;
+      padding: 4px 18px 2px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -353,8 +394,8 @@
     }
 
     .nav-btn {
-      height: 44px;
-      padding: 0 16px;
+      height: 42px;
+      padding: 0 15px;
       border-radius: 14px;
       border: 1px solid var(--border-hairline);
       background: var(--bg-card);
@@ -362,20 +403,11 @@
       font-size: 13.5px;
       font-weight: 500;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.14s var(--ease-paper), background-color 0.18s ease;
-    }
-
-    .nav-btn:active {
-      transform: scale(0.96);
-      background: var(--bg-subtle);
     }
 
     .nav-btn-roam {
       flex: 1;
-      height: 44px;
+      height: 42px;
       border-radius: 14px;
       border: 1px solid var(--border-strong);
       background: var(--bg-subtle);
@@ -383,24 +415,421 @@
       font-size: 13.5px;
       font-weight: 500;
       cursor: pointer;
-      display: inline-flex;
+    }
+
+    /* ==========================================================================
+       科技树 / 知识脉络树视图（自底向上生长、自由连线与断开）
+       ========================================================================== */
+    .tree-view {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      min-height: 0;
+      padding: 2px 14px 8px;
+      position: relative;
+    }
+
+    .tree-view.active {
+      display: flex;
+    }
+
+    .tree-toolbar {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      transition: transform 0.14s var(--ease-paper), background-color 0.18s ease;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 4px 8px;
+      flex-shrink: 0;
     }
 
-    .nav-btn-roam:active {
-      transform: scale(0.97);
-      background: #EAE4DA;
+    .tree-status-tip {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
+    .tree-ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .tree-ctrl-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .tree-ctrl-btn.linking-active {
+      background: var(--accent-jade);
+      border-color: var(--accent-jade);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .tree-viewport {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 22px;
+      box-shadow: var(--shadow-paper);
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      background-image: radial-gradient(var(--border-hairline) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .tree-viewport:active {
+      cursor: grabbing;
+    }
+
+    .tree-stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .tree-svg-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .tree-branch-path {
+      fill: none;
+      stroke: #C8C0B2;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      transition: stroke 0.2s ease, stroke-width 0.2s ease;
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .tree-branch-path:hover,
+    .tree-branch-path.highlighted {
+      stroke: var(--accent-warm);
+      stroke-width: 3;
+    }
+
+    .tree-drag-line {
+      fill: none;
+      stroke: var(--accent-jade);
+      stroke-width: 2.4;
+      stroke-dasharray: 5 5;
+      pointer-events: none;
+    }
+
+    .tree-edge-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(31, 31, 29, 0.06);
+      z-index: 4;
+    }
+
+    .tree-edge-pill:hover {
+      border-color: var(--accent-warm);
+      color: var(--accent-warm);
+    }
+
+    /* 科技树节点卡片 */
+    .tree-node {
+      position: absolute;
+      width: 176px;
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 16px -8px rgba(31, 31, 29, 0.12);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+      z-index: 5;
+    }
+
+    .tree-node.selected {
+      border-color: var(--accent-warm);
+      background: #FFFDF9;
+      box-shadow: 0 10px 24px -8px rgba(140, 88, 58, 0.25);
+    }
+
+    .tree-node.link-source {
+      border-color: var(--accent-jade);
+      box-shadow: 0 0 0 3px rgba(63, 94, 77, 0.18);
+    }
+
+    .tree-node.link-candidate {
+      border-style: dashed;
+      border-color: var(--accent-jade);
+    }
+
+    .tree-node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .tree-node-title {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--ink-primary);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tree-node-sub {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 节点顶部拉线手柄 */
+    .node-port {
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--accent-jade);
+      cursor: crosshair;
+      z-index: 8;
+    }
+
+    /* 树视图底部浮出预览卡 */
+    .tree-preview-card {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(255, 253, 249, 0.98);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 30px -10px rgba(31, 31, 29, 0.18);
+      display: none;
+      z-index: 15;
+      max-height: 56%;
+      flex-direction: column;
+    }
+
+    .tree-preview-card.visible {
+      display: flex;
+    }
+
+    .tree-preview-scroll {
+      overflow-y: auto;
+      padding-right: 2px;
+      margin-bottom: 10px;
+      scrollbar-width: thin;
+    }
+
+    .tree-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--accent-warm);
+      font-weight: 600;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .tree-preview-q {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .tree-preview-quote-box {
+      background: var(--bg-quote);
+      border-left: 2.5px solid var(--accent-warm);
+      border-radius: 0 10px 10px 0;
+      padding: 8px 11px;
+      margin-bottom: 8px;
+    }
+
+    .tree-preview-quote-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .tree-preview-quote-text {
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    .tree-preview-comment {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .tree-preview-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tree-node.dimmed {
+      opacity: 0.35;
+    }
+
+    .tree-branch-path.dimmed {
+      opacity: 0.2;
+    }
+
+    .tree-node-excerpt-mini {
+      margin-top: 5px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border-hairline);
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tree-search-bar {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 12;
+      display: flex;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .tree-search-input {
+      pointer-events: auto;
+      flex: 1;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      font-size: 12px;
+      color: var(--ink-primary);
+      outline: none;
+      box-shadow: 0 2px 8px rgba(31, 31, 29, 0.05);
+    }
+
+    .tree-search-input:focus {
+      border-color: var(--accent-warm);
+      background: #FFFFFF;
+    }
+
+    .tree-preview-card.visible {
+      display: block;
+    }
+
+    .tree-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--accent-warm);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .tree-preview-q {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.45;
+      margin-bottom: 6px;
+    }
+
+    .tree-preview-excerpt {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .tree-preview-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tree-preview-btn {
+      flex: 1;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tree-preview-btn.primary {
+      background: var(--accent-ink);
+      border-color: var(--accent-ink);
+      color: #FAF8F5;
+    }
+
+    /* 底部抽屉与弹窗 */
     .sheet-mask {
       position: fixed;
       inset: 0;
       background: rgba(31, 31, 29, 0.34);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.2s ease;
       z-index: 40;
     }
 
@@ -414,15 +843,15 @@
       left: 0;
       right: 0;
       bottom: 0;
-      max-width: 520px;
+      max-width: 560px;
       margin: 0 auto;
-      max-height: 90vh;
+      max-height: 88vh;
       background: var(--bg-paper);
       border-top-left-radius: 24px;
       border-top-right-radius: 24px;
-      padding: 20px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+      padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px));
       transform: translateY(105%);
-      transition: transform 0.28s var(--ease-paper);
+      transition: transform 0.26s var(--ease-paper);
       z-index: 50;
       display: flex;
       flex-direction: column;
@@ -437,14 +866,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border-hairline);
-      flex-shrink: 0;
     }
 
     .sheet-title {
       font-family: var(--font-serif);
-      font-size: 17.5px;
+      font-size: 17px;
       font-weight: 700;
       color: var(--ink-primary);
     }
@@ -462,12 +890,12 @@
 
     .sheet-scroll {
       overflow-y: auto;
-      padding-top: 16px;
+      padding-top: 14px;
       flex: 1;
     }
 
     .field-group {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
 
     .field-label {
@@ -475,24 +903,20 @@
       font-size: 12.5px;
       font-weight: 500;
       color: var(--ink-secondary);
-      margin-bottom: 7px;
+      margin-bottom: 6px;
     }
 
     .paper-input, .paper-textarea, .paper-select {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
+      padding: 11px 13px;
+      border-radius: 13px;
       border: 1px solid var(--border-hairline);
       background: var(--bg-card);
-      font-size: 14.5px;
-      line-height: 1.6;
+      font-size: 14px;
+      line-height: 1.55;
       color: var(--ink-primary);
       font-family: inherit;
       outline: none;
-    }
-
-    .paper-input:focus, .paper-textarea:focus, .paper-select:focus {
-      border-color: var(--accent-ink);
     }
 
     .subtle-hint {
@@ -500,25 +924,21 @@
       line-height: 1.6;
       color: var(--ink-secondary);
       background: var(--bg-subtle);
-      padding: 10px 13px;
+      padding: 10px 12px;
       border-radius: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
 
     .primary-submit {
       width: 100%;
-      height: 46px;
-      border-radius: 14px;
+      height: 44px;
+      border-radius: 13px;
       border: none;
       background: var(--accent-ink);
       color: #FAF8F5;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 500;
       cursor: pointer;
-    }
-
-    .primary-submit:disabled {
-      opacity: 0.55;
     }
 
     .secondary-btn {
@@ -532,25 +952,35 @@
       cursor: pointer;
     }
 
+    .danger-btn {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 13px;
+      border: 1px solid #E5C5C5;
+      background: #FDF6F6;
+      color: var(--danger-ink);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
     .toast-bar {
       position: fixed;
-      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(12px);
       background: rgba(31, 31, 29, 0.92);
       color: #FAF8F5;
       font-size: 13px;
-      padding: 9px 16px;
+      padding: 8px 15px;
       border-radius: 999px;
       display: flex;
       align-items: center;
       gap: 12px;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.22s var(--ease-paper);
+      transition: all 0.2s var(--ease-paper);
       z-index: 100;
       white-space: nowrap;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
     }
 
     .toast-bar.show {
@@ -566,14 +996,20 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      padding: 0;
     }
   </style>
 </head>
 <body>
   <div class="app-frame">
+    <!-- 顶部栏 -->
     <header class="top-bar">
       <h1 class="brand-title">一页札记</h1>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-tab active" id="tabSingleBtn">单页</button>
+        <button type="button" class="mode-tab" id="tabTreeBtn">脉络树</button>
+      </div>
+
       <div class="top-actions">
         <button type="button" class="pill-btn" id="openApiBtn">
           <span class="api-indicator" id="apiStatusDot"></span>
@@ -583,45 +1019,96 @@
       </div>
     </header>
 
-    <main class="paper-stage">
-      <article class="paper-card" id="paperCard">
-        <div class="card-header-meta">
-          <span class="source-tag" id="cardBook">《六祖坛经》</span>
-          <span class="page-num-mini" id="pageIndicator">1 / 10</span>
-        </div>
+    <!-- 视图 A：单页棉纸阅读 -->
+    <div class="single-view" id="singleView">
+      <main class="paper-stage">
+        <article class="paper-card" id="paperCard">
+          <div class="card-header-meta">
+            <span class="source-tag" id="cardBook">《六祖坛经》</span>
+            <span class="page-num-mini" id="pageIndicator">1 / 10</span>
+          </div>
 
-        <div class="card-body-area folded" id="cardBodyArea">
-          <h2 class="core-question" id="cardQuestion"></h2>
-          <div class="expanded-content" id="expandedContent">
-            <p class="sharp-commentary" id="cardCommentary"></p>
-            <div class="original-excerpt" id="cardExcerpt"></div>
-            <div class="memory-links-box" id="memoryLinksBox" style="display:none;">
-              <div class="memory-links-title">关联记忆</div>
-              <div class="memory-link-list" id="memoryLinkList"></div>
+          <div class="card-body-area folded" id="cardBodyArea">
+            <div class="note-headline" id="cardTitle">风动与心动</div>
+            <h2 class="core-question" id="cardQuestion"></h2>
+            <div class="expanded-content" id="expandedContent">
+              <p class="sharp-commentary" id="cardCommentary"></p>
+              <div class="original-excerpt" id="cardExcerpt"></div>
+              <div class="memory-links-box" id="memoryLinksBox" style="display:none;">
+                <div class="memory-links-title">关联记忆</div>
+                <div class="memory-link-list" id="memoryLinkList"></div>
+              </div>
             </div>
           </div>
+
+          <div class="card-footer-bar">
+            <button type="button" class="expand-trigger" id="toggleExpandBtn">轻点纸面，翻开短评</button>
+            <div class="card-tools">
+              <button type="button" class="quiet-action" id="linkCardBtn">连一页</button>
+              <button type="button" class="quiet-action delete" id="deleteCardBtn">删去</button>
+            </div>
+          </div>
+        </article>
+      </main>
+
+      <footer class="bottom-nav">
+        <button type="button" class="nav-btn" id="prevCardBtn">← 上一页</button>
+        <button type="button" class="nav-btn-roam" id="roamCardBtn">随缘漫游</button>
+        <button type="button" class="nav-btn" id="nextCardBtn">下一页 →</button>
+      </footer>
+    </div>
+
+    <!-- 视图 B：自底向上科技树 / 知识脉络树 -->
+    <div class="tree-view" id="treeView">
+      <div class="tree-toolbar">
+        <span class="tree-status-tip" id="treeStatusTip">点击节点看完整书摘 · 拖绿点自由连线</span>
+        <div class="tree-ctrl-group">
+          <button type="button" class="tree-ctrl-btn" id="treeAutoDiscoverBtn" title="智能扫描全库相通词句并自动长出枝线">智能发现</button>
+          <button type="button" class="tree-ctrl-btn" id="treeLinkModeBtn">连线</button>
+          <button type="button" class="tree-ctrl-btn" id="treeZoomOutBtn">－</button>
+          <button type="button" class="tree-ctrl-btn" id="treeResetViewBtn">居中</button>
+          <button type="button" class="tree-ctrl-btn" id="treeZoomInBtn">＋</button>
+        </div>
+      </div>
+
+      <div class="tree-viewport" id="treeViewport">
+        <div class="tree-search-bar">
+          <input type="text" class="tree-search-input" id="treeSearchInput" placeholder="搜索书摘原句、标题或出处，自动定位节点..." />
         </div>
 
-        <div class="card-footer-bar">
-          <button type="button" class="expand-trigger" id="toggleExpandBtn">轻点纸面，翻开短评</button>
-          <div class="card-tools">
-            <button type="button" class="quiet-action" id="linkCardBtn">连一页</button>
-            <button type="button" class="quiet-action delete" id="deleteCardBtn">删去</button>
+        <div class="tree-stage" id="treeStage">
+          <svg class="tree-svg-layer" id="treeSvgLayer"></svg>
+          <div id="treeEdgesLayer"></div>
+          <div id="treeNodesLayer"></div>
+        </div>
+
+        <!-- 选中树节点时的浮出预览卡（完整展示书摘原句与短评） -->
+        <div class="tree-preview-card" id="treePreviewCard">
+          <div class="tree-preview-head">
+            <span id="treePreviewBook"></span>
+            <button type="button" class="quiet-action" id="closeTreePreviewBtn">收起</button>
+          </div>
+          <div class="tree-preview-scroll">
+            <div class="tree-preview-q" id="treePreviewQuestion"></div>
+            <div class="tree-preview-quote-box" id="treePreviewQuoteBox">
+              <div class="tree-preview-quote-label">书摘原句</div>
+              <div class="tree-preview-quote-text" id="treePreviewExcerpt"></div>
+            </div>
+            <div class="tree-preview-comment" id="treePreviewComment"></div>
+          </div>
+          <div class="tree-preview-actions">
+            <button type="button" class="tree-preview-btn" id="treePreviewFocusBtn">聚焦枝干</button>
+            <button type="button" class="tree-preview-btn" id="treePreviewLinkBtn">连向另一页</button>
+            <button type="button" class="tree-preview-btn primary" id="treePreviewOpenBtn">翻到这一页 →</button>
           </div>
         </div>
-      </article>
-    </main>
-
-    <footer class="bottom-nav">
-      <button type="button" class="nav-btn" id="prevCardBtn">← 上一页</button>
-      <button type="button" class="nav-btn-roam" id="roamCardBtn">随缘漫游</button>
-      <button type="button" class="nav-btn" id="nextCardBtn">下一页 →</button>
-    </footer>
+      </div>
+    </div>
   </div>
 
   <div class="sheet-mask" id="sheetMask"></div>
 
-  <!-- 抽屉 1：极简记一笔 -->
+  <!-- 抽屉 1：记一笔 -->
   <section class="bottom-sheet" id="addSheet" aria-hidden="true">
     <div class="sheet-header">
       <h3 class="sheet-title">记一笔</h3>
@@ -631,7 +1118,12 @@
       <form id="addNoteForm">
         <div class="field-group">
           <label class="field-label">贴入书摘、台词，或随手想到的困惑</label>
-          <textarea class="paper-textarea" id="inputExcerpt" rows="5" placeholder="把让你停顿的那段话粘贴进来..." required></textarea>
+          <textarea class="paper-textarea" id="inputExcerpt" rows="4" placeholder="把让你停顿的那段话粘贴进来..." required></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">标题（留空则根据摘抄自动提炼）</label>
+          <input type="text" class="paper-input" id="inputTitle" placeholder="例如：风动与心动 / 差序格局的波纹" />
         </div>
 
         <div class="field-group">
@@ -646,7 +1138,7 @@
     </div>
   </section>
 
-  <!-- 抽屉 2：手动建立札记关联 -->
+  <!-- 抽屉 2：手动建立连线 -->
   <section class="bottom-sheet" id="linkSheet" aria-hidden="true">
     <div class="sheet-header">
       <h3 class="sheet-title">和哪一页建立关联</h3>
@@ -654,18 +1146,37 @@
     </div>
     <div class="sheet-scroll">
       <div class="field-group">
-        <label class="field-label">选择另一页札记</label>
+        <label class="field-label">选择目标札记</label>
         <select class="paper-select" id="linkTargetSelect"></select>
       </div>
       <div class="field-group">
-        <label class="field-label">关联缘由（选填）</label>
-        <input type="text" class="paper-input" id="linkReasonInput" placeholder="例如：前后呼应、同一种处境" />
+        <label class="field-label">枝线缘由（选填）</label>
+        <input type="text" class="paper-input" id="linkReasonInput" placeholder="例如：前后呼应、同看心念" />
       </div>
-      <button type="button" class="primary-submit" id="confirmLinkBtn">记下这条关联</button>
+      <button type="button" class="primary-submit" id="confirmLinkBtn">接上这条枝线</button>
     </div>
   </section>
 
-  <!-- 抽屉 3：设置（模型接口与跨设备备份） -->
+  <!-- 抽屉 3：编辑或断开树枝连线 -->
+  <section class="bottom-sheet" id="edgeEditSheet" aria-hidden="true">
+    <div class="sheet-header">
+      <h3 class="sheet-title">调整枝线关联</h3>
+      <button type="button" class="sheet-close" data-close-sheet>&times;</button>
+    </div>
+    <div class="sheet-scroll">
+      <div class="subtle-hint" id="edgePairInfo"></div>
+      <div class="field-group">
+        <label class="field-label">关联缘由说明</label>
+        <input type="text" class="paper-input" id="edgeReasonEditInput" placeholder="写一句两页之间的相通之处..." />
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="danger-btn" id="disconnectEdgeBtn" style="flex:1;">断开连线</button>
+        <button type="button" class="primary-submit" id="saveEdgeReasonBtn" style="flex:2;">保存说明</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 抽屉 4：设置 -->
   <section class="bottom-sheet" id="apiSheet" aria-hidden="true">
     <div class="sheet-header">
       <h3 class="sheet-title">设置</h3>
@@ -673,7 +1184,7 @@
     </div>
     <div class="sheet-scroll">
       <div class="subtle-hint">
-        不填密钥也可直接本地使用。填入接口密钥后，会顺着语境撰写短评并关联旧札记（超 4 秒自动切回本地，不卡死）。
+        不填密钥也可直接本地使用。填入接口密钥后，会顺着语境提炼标题、撰写短评并关联旧札记（超 4 秒自动切回本地，绝不卡死）。
       </div>
       <form id="apiConfigForm">
         <div class="field-group">
@@ -695,13 +1206,13 @@
           <label class="field-label">API Key（仅保存在当前设备本地）</label>
           <input type="password" class="paper-input" id="cfgApiKey" placeholder="粘贴密钥..." />
         </div>
-        <div style="display:flex; gap:10px; margin-bottom: 18px;">
+        <div style="display:flex; gap:10px; margin-bottom: 16px;">
           <button type="button" class="secondary-btn" id="clearApiBtn" style="flex:1; height:44px;">清空密钥</button>
           <button type="submit" class="primary-submit" style="flex:2;">保存接口</button>
         </div>
       </form>
 
-      <div style="padding-top: 14px; border-top: 1px solid var(--border-hairline); display:flex; flex-direction:column; gap:10px;">
+      <div style="padding-top: 12px; border-top: 1px solid var(--border-hairline); display:flex; flex-direction:column; gap:10px;">
         <div style="display:flex; gap:10px;">
           <button type="button" class="secondary-btn" id="exportNotesBtn" style="flex:1;">导出备份</button>
           <button type="button" class="secondary-btn" id="importNotesBtn" style="flex:1;">导入合并</button>
@@ -721,34 +1232,1498 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "yiyou_notes_cross_v1";
-    const API_STORAGE_KEY = "yiyou_api_cross_v1";
+    const STORAGE_KEY = "yiyou_notes_tree_v2";
+    const API_STORAGE_KEY = "yiyou_api_tree_v2";
 
-    // 思想脉络仅作为暗线保存在内部逻辑里，界面上绝不展示任何标签文字
     const INITIAL_NOTES = [
       {
         id: "seed-01",
+        title: "风动与心动",
         book: "《六祖坛经》",
         question: "你恨那个让你失眠的人，可他此刻睡得正香——到底是谁在折磨你？",
         comment: "慧能祖师在广州法性寺看到两个和尚争论是风在动还是幡在动，直接点破：“不是风动，不是幡动，仁者心动。”\n\n伤害你的那件事其实早就结束了，就像一阵吹过去的风。真正让你凌晨三点还在胸口发闷的，是你自己关起门来，把那段屈辱在脑子里一遍又一遍地重新剪辑、配音、反复播放。你不肯放下手里的放映机，却天天骂风吹得太狠。",
         excerpt: "时有风吹幡动，一僧曰风动，一僧曰幡动，议论不已。惠能进曰：不是风动，不是幡动，仁者心动。",
         links: [{ targetId: "seed-02", reason: "同看心念与投射" }],
-        createdAt: 1735000010000
+        createdAt: 1735000001000
       },
       {
         id: "seed-02",
+        title: "眼睛里的旧幕布",
         book: "《成唯识论》",
         question: "为什么越是防备某种背叛的人，最后越容易招来一模一样的剧本？",
         comment: "人们常以为自己看到的都是客观事实，其实眼睛里装着的，往往是一块被过去所有创伤和执念熏染过的投影幕布。心里埋着怀疑的种子，就会下意识地只捕捉那些印证怀疑的眼神和细节。\n\n你以为你在冷静观察别人，其实你是在拿过去的旧伤疤，给今天的新面孔化妆。不把心底那副有色眼镜摘下来，换再多人相处，演的还是同一出老戏。",
         excerpt: "由假说我法，有种种相转，彼依识所变。一切唯有识，无心外之境。",
-        links: [{ targetId: "seed-01", reason: "同看心念与投射" }],
-        createdAt: 1735000009000
+        links: [
+          { targetId: "seed-01", reason: "同看心念与投射" },
+          { targetId: "seed-05", reason: "从念头落到实处" }
+        ],
+        createdAt: 1735000002000
       },
       {
         id: "seed-03",
+        title: "人力的天花板",
         book: "《印光法师文钞》",
         question: "明明算尽了机关、拼尽了全力，为什么人生最关键的转折往往还是失控？",
         comment: "现代人太迷信“我命由我不由天”，结果一遇到大病、离别或时代浪潮，整个人瞬间崩塌。真正让人松一口气的地方，恰恰在于逼你承认：人这个物种，能力是有天花板的。\n\n承认自己算不过无常，不是让你躺平摆烂，而是卸下那种“我必须掌控一切”的傲慢与紧绷。把能做的事踏实做完，剩下的交给因果与时间，人反而能喘上一口真气。",
         excerpt: "世间一切事，皆有前因后果。尽人事以听天命，若一味强求妄执，反成苦海。",
         links: [{ targetId: "seed-07", reason: "都谈算计与失控" }],
-        createdAt: 173500000
+        createdAt: 1735000003000
+      },
+      {
+        id: "seed-04",
+        title: "无用之用",
+        book: "《庄子·人间世》",
+        question: "如果一件事既不能帮你升职加薪，也不能拿去发朋友圈，它还值得你花一个下午吗？",
+        comment: "庄子讲过一棵长在山里的奇形怪状的大树，木匠看一眼就走，嫌它做不成房梁也打不了棺材——正因为“毫无用处”，它才躲过了几百年的斧头，活成了遮天蔽日的大树。\n\n今天的人把自己活成了一台精算器，连看本书、发个呆都要问“这有什么变现价值”。你心里那块不被考核、纯粹因为喜欢而浪费掉的时间，才是你没活成零件的最后证明。",
+        excerpt: "山木自寇也，膏火自煎也。桂可食，故伐之；漆可用，故割之。人皆知有用之用，而莫知无用之用也。",
+        links: [{ targetId: "seed-09", reason: "都谈留白与不被算计" }],
+        createdAt: 1735000004000
+      },
+      {
+        id: "seed-05",
+        title: "知而不行只是未知",
+        book: "《传习录》",
+        question: "道理你全懂，书单存了几十本，为什么一遇到具体的事还是怂、还是乱？",
+        comment: "别再用“我懂道理，只是做不到”来安慰自己了。根本不存在“懂了却做不到”这回事——你之所以没做到，本质上就是因为你根本没真懂。\n\n就像你知道吃辣椒会上火，但只有真正被辣得眼泪直流、胃里烧了一整夜的人，筷子才会自然停下来。很多人的阅读，只是用“收藏知识”的快感，来掩盖不敢去真实生活里碰壁的怯懦。",
+        excerpt: "未有知而不行者。知而不行，只是未知。知之真切笃实处即是行，行之明觉精察处即是知。",
+        links: [{ targetId: "seed-02", reason: "从念头落到实处" }],
+        createdAt: 1735000005000
+      },
+      {
+        id: "seed-06",
+        title: "差序格局的波纹",
+        book: "《乡土中国》",
+        question: "为什么跟亲戚朋友谈钱最伤感情，而跟陌生人签合同反而最痛快？",
+        comment: "中国人的关系网像往水里扔石头激起的一圈圈波纹，越靠近中心越讲人情，越往外越讲规则。\n\n熟人圈子靠的是“今天你欠我一份情、明天我还你一份礼”的模糊账本维系；一旦你掏出计算器明码标价，就等于当面宣布“我把你当外人了”。看清这层结构，你就知道该讲规则的事别找熟人，找了熟人就别指望按合同办事。",
+        excerpt: "以“己”为中心，像石子一般投入水中，和别人所联系成的社会关系，不像团体中的分子一般大家立在一个平面上的，而是像水的波纹一般，一圈圈推出去，愈推愈远，也愈推愈薄。",
+        links: [{ targetId: "seed-08", reason: "同看熟人与规则边界" }],
+        createdAt: 1735000006000
+      },
+      {
+        id: "seed-07",
+        title: "自发长出的秩序",
+        book: "《致命的自负》",
+        question: "为什么越想把每个细节都管死、设计得完美无缺的团队或计划，死得越快？",
+        comment: "总有聪明人以为，只要坐在办公室里把数据和规则算清楚，就能替所有人安排好最优路径。\n\n但真实世界里最关键的信息，全散落在千千万万个普通人此时此地的具体处境里，根本没法被写进报表。真正的秩序从来不是谁在图纸上画出来的，而是允许每个人自由试错、自然长出来的。把缝隙全堵死的系统，看似整齐，其实一碰就碎。",
+        excerpt: "文明的演进并非人类智慧预先设计的产物，而是无数人在不知不觉中遵循自发秩序、不断试错后自然生长的结果。",
+        links: [{ targetId: "seed-03", reason: "都谈算计与失控" }],
+        createdAt: 1735000007000
+      },
+      {
+        id: "seed-08",
+        title: "一团和气的代价",
+        book: "《乡土中国·无讼》",
+        question: "明明是你占理，为什么在很多圈子里，第一个把矛盾挑明的人反而成了“不懂事”？",
+        comment: "别天真地以为所有地方都是按是非对错来运转的。在讲究“一团和气”的圈子里，大家真正维护的不是真相，而是表面上的体面与和平。\n\n谁把桌底下的烂账摊到台面上，谁就破坏了大家心照不宣的表演。所以先被收拾的往往不是犯错的人，而是那个喊出“皇帝没穿衣服”的人。看穿这套潜规则不是让你同流合污，而是让你在决定掀桌子前，先算清楚自己手里有没有退路。",
+        excerpt: "在乡土社会里，一发现了有人破坏规矩，大家看作是整个礼治秩序的破绽，打官司不仅丢脸，更意味着教化失败。",
+        links: [{ targetId: "seed-06", reason: "同看熟人与规则边界" }],
+        createdAt: 1735000008000
+      },
+      {
+        id: "seed-09",
+        title: "沉默多停的几秒",
+        book: "电影随想",
+        question: "为什么现在短视频三秒一个反转，看完脑子却空得像被洗劫过，而一部几乎没台词的老电影却能让你记十年？",
+        comment: "高密度剪辑就像往你嘴里强行塞高糖零食，每一秒都在刺激神经，却根本不给你咀嚼和消化的时间。\n\n真正耐看的电影，镜头常常对着一条空旷的公路、一列晃动的火车多停十几秒——那十几秒看似“什么都没发生”，其实是在把时间还给你，让你自己的记忆和孤独慢慢渗进画面里。人这辈子真正长进骨头里的东西，全发生在那些不被效率催促的留白里。",
+        excerpt: "电影最动人的时刻，往往不是剧情推进的那一秒，而是摄影机在人物沉默之后多停留的那几秒钟。",
+        links: [
+          { targetId: "seed-04", reason: "都谈留白与不被算计" },
+          { targetId: "seed-10", reason: "对抗被填满的日常" }
+        ],
+        createdAt: 1735000009000
+      },
+      {
+        id: "seed-10",
+        title: "买不来的松弛感",
+        book: "随手记",
+        question: "你以为你在花钱买自由和松弛感，为什么购物车清空得越勤，周末越觉得无聊？",
+        comment: "当你把周一到周五活成了一场纯粹的忍耐，周末的消费就不再是享受，而成了给疲惫大脑打的一针止痛剂。\n\n商家把“露营、咖啡、精致小确幸”打包成商品卖给你，让你误以为买了道具就拥有了生活。可等快递拆完、照片发完，星期天晚上的空虚感照样准时敲门。真正的松弛感从来不是花钱买来的，而是你终于敢对那些消耗你的人和事说一句“我不奉陪了”。",
+        excerpt: "当劳动彻底异化为换取报酬的苦役，人的闲暇与消费也随之沦为维持下一轮劳作的补偿机制。",
+        links: [{ targetId: "seed-09", reason: "对抗被填满的日常" }],
+        createdAt: 1735000010000
+      }
+    ];
+
+    let notes = [];
+    let activeNoteId = null;
+    let isExpanded = false;
+    let lastDeletedRecord = null;
+    let currentView = "single";
+
+    // 树视图交互状态
+    let treeTransform = { x: 20, y: 20, scale: 0.92 };
+    let nodePositions = {};
+    let treeSelectedNodeId = null;
+    let linkModeSourceId = null;
+    let editingEdgePair = null;
+    let treeSearchKeyword = "";
+    let apiConfig = {
+      provider: "gemini",
+      baseUrl: "",
+      modelName: "",
+      apiKey: ""
+    };
+
+    function initStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            notes = parsed.map(n => ({
+              ...n,
+              title: (n.title && n.title.trim()) ? n.title.trim() : deriveTitleFromText(n.excerpt || n.question || ""),
+              links: Array.isArray(n.links) ? n.links : []
+            }));
+          }
+        }
+      } catch (e) {}
+
+      if (notes.length === 0) {
+        notes = JSON.parse(JSON.stringify(INITIAL_NOTES));
+        saveNotes();
+      }
+
+      try {
+        const rawApi = localStorage.getItem(API_STORAGE_KEY);
+        if (rawApi) {
+          apiConfig = { ...apiConfig, ...JSON.parse(rawApi) };
+        }
+      } catch (e) {}
+    }
+
+    function saveNotes() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      } catch (e) {}
+    }
+
+    function saveApiConfig() {
+      try {
+        localStorage.setItem(API_STORAGE_KEY, JSON.stringify(apiConfig));
+      } catch (e) {}
+      updateApiIndicators();
+    }
+
+    function updateApiIndicators() {
+      const hasKey = Boolean(apiConfig.apiKey && apiConfig.apiKey.trim());
+      const dot = document.getElementById("apiStatusDot");
+      const hint = document.getElementById("engineHint");
+      if (hasKey) {
+        dot.classList.add("active");
+        hint.textContent = "已接通外部模型：顺着语境提炼标题、撰写短评，并自动关联相通的旧札记。";
+      } else {
+        dot.classList.remove("active");
+        hint.textContent = "本地静默运行：0 毫秒自动提炼标题与短评，并在已有札记里寻找关联。";
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message, allowUndo = false) {
+      const bar = document.getElementById("toastBar");
+      const text = document.getElementById("toastText");
+      const undoBtn = document.getElementById("toastUndoBtn");
+
+      text.textContent = message;
+      undoBtn.style.display = allowUndo ? "inline-block" : "none";
+      bar.classList.add("show");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        bar.classList.remove("show");
+      }, allowUndo ? 3600 : 2000);
+    }
+
+    document.getElementById("toastUndoBtn").addEventListener("click", () => {
+      if (!lastDeletedRecord) return;
+      notes.splice(lastDeletedRecord.index, 0, lastDeletedRecord.note);
+      activeNoteId = lastDeletedRecord.note.id;
+      lastDeletedRecord = null;
+      saveNotes();
+      document.getElementById("toastBar").classList.remove("show");
+      renderCard("anim-prev");
+      if (currentView === "tree") renderTree();
+    });
+
+    function formatBookName(raw) {
+      const clean = (raw || "").trim().replace(/[《》]/g, "");
+      return clean ? `《${clean}》` : "随手记";
+    }
+
+    // 根据摘抄句子自动提炼 4~12 字精炼标题
+    function deriveTitleFromText(rawText) {
+      const clean = (rawText || "").replace(/\s+/g, " ").trim();
+      if (!clean) return "随手一记";
+
+      const quoteMatch = clean.match(/[“"「『]([^”"」』]{3,12})[”"」』]/);
+      if (quoteMatch && quoteMatch[1]) {
+        return quoteMatch[1].replace(/[，,。！？!?；;：:]/g, "").trim();
+      }
+
+      const clauses = clean
+        .split(/[。！？!?；;\n，,]+/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 4);
+
+      const candidate = clauses.find(c => c.length >= 5 && c.length <= 14) || clauses[0] || clean;
+      const stripped = candidate
+        .replace(/^(其实|事实上|很多时候|人们往往|所谓|一般来说|换句话说|在我看来|如果|为什么|明明|当你|当|一旦|之所以)[，,：:\s]*/g, "")
+        .replace(/[“”"'《》？?！!。，,：:]/g, "")
+        .trim();
+
+      if (!stripped) return "片刻停顿";
+      return stripped.length > 12 ? stripped.slice(0, 12) : stripped;
+    }
+
+    function jumpToNote(targetId) {
+      const found = notes.find(n => n.id === targetId);
+      if (!found) {
+        showToast("那页札记已经被删掉了");
+        return;
+      }
+      activeNoteId = found.id;
+      isExpanded = true;
+      switchView("single");
+      renderCard("anim-next");
+    }
+
+    function renderMemoryLinks(item) {
+      const box = document.getElementById("memoryLinksBox");
+      const listEl = document.getElementById("memoryLinkList");
+      const links = Array.isArray(item.links) ? item.links : [];
+
+      const validItems = links
+        .map(l => ({ ...l, target: notes.find(n => n.id === l.targetId) }))
+        .filter(x => Boolean(x.target));
+
+      if (validItems.length === 0) {
+        box.style.display = "none";
+        listEl.innerHTML = "";
+        return;
+      }
+
+      box.style.display = "block";
+      listEl.innerHTML = "";
+      validItems.forEach(entry => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "memory-link-item";
+        const targetTitle = entry.target.title || deriveTitleFromText(entry.target.excerpt || entry.target.question);
+        const labelText = `${targetTitle} · ${entry.target.book || "随手记"}`;
+
+        const spanTitle = document.createElement("span");
+        spanTitle.textContent = labelText.length > 32 ? labelText.slice(0, 32) + "…" : labelText;
+        spanTitle.style.overflow = "hidden";
+        spanTitle.style.textOverflow = "ellipsis";
+        spanTitle.style.whiteSpace = "nowrap";
+
+        const spanReason = document.createElement("span");
+        spanReason.className = "memory-link-reason";
+        spanReason.textContent = entry.reason || "相关";
+
+        btn.appendChild(spanTitle);
+        btn.appendChild(spanReason);
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          jumpToNote(entry.target.id);
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    function renderCard(animClass = "") {
+      const cardEl = document.getElementById("paperCard");
+      const bodyArea = document.getElementById("cardBodyArea");
+      const toggleBtn = document.getElementById("toggleExpandBtn");
+      const deleteBtn = document.getElementById("deleteCardBtn");
+      const linkBtn = document.getElementById("linkCardBtn");
+
+      if (notes.length === 0) {
+        activeNoteId = null;
+        document.getElementById("cardBook").textContent = "空白书页";
+        document.getElementById("cardTitle").style.display = "none";
+        document.getElementById("cardQuestion").textContent = "这里还没有收进札记";
+        document.getElementById("cardCommentary").textContent = "点右上角「+ 记一笔」，粘贴一段书摘或想法，就能生成一页新札记。";
+        document.getElementById("cardExcerpt").style.display = "none";
+        document.getElementById("memoryLinksBox").style.display = "none";
+        bodyArea.classList.remove("folded");
+        toggleBtn.style.visibility = "hidden";
+        deleteBtn.style.visibility = "hidden";
+        linkBtn.style.visibility = "hidden";
+        document.getElementById("pageIndicator").textContent = "0 / 0";
+        return;
+      }
+
+      toggleBtn.style.visibility = "visible";
+      deleteBtn.style.visibility = "visible";
+      linkBtn.style.visibility = "visible";
+
+      let idx = notes.findIndex(item => item.id === activeNoteId);
+      if (idx === -1) {
+        idx = 0;
+        activeNoteId = notes[0].id;
+        isExpanded = false;
+      }
+
+      const item = notes[idx];
+      const titleEl = document.getElementById("cardTitle");
+      titleEl.style.display = "flex";
+      titleEl.textContent = (item.title && item.title.trim())
+        ? item.title.trim()
+        : deriveTitleFromText(item.excerpt || item.question || "");
+
+      document.getElementById("cardBook").textContent = item.book || "随手记";
+      document.getElementById("cardQuestion").textContent = item.question;
+      document.getElementById("cardCommentary").textContent = item.comment;
+
+      const excerptEl = document.getElementById("cardExcerpt");
+      if (item.excerpt && item.excerpt.trim()) {
+        excerptEl.style.display = "block";
+        excerptEl.textContent = `原句：${item.excerpt.trim()}`;
+      } else {
+        excerptEl.style.display = "none";
+      }
+
+      renderMemoryLinks(item);
+
+      bodyArea.classList.toggle("folded", !isExpanded);
+      if (isExpanded) bodyArea.scrollTop = 0;
+      toggleBtn.textContent = isExpanded ? "收起短评" : "轻点纸面，翻开短评";
+      document.getElementById("pageIndicator").textContent = `${idx + 1} / ${notes.length}`;
+
+      if (animClass) {
+        cardEl.classList.remove("anim-next", "anim-prev");
+        void cardEl.offsetWidth;
+        cardEl.classList.add(animClass);
+      }
+    }
+
+    function stepCard(delta) {
+      if (notes.length <= 1) return;
+      const idx = notes.findIndex(item => item.id === activeNoteId);
+      const nextIdx = (idx + delta + notes.length) % notes.length;
+      activeNoteId = notes[nextIdx].id;
+      isExpanded = false;
+      renderCard(delta > 0 ? "anim-next" : "anim-prev");
+    }
+
+    function roamRandomCard() {
+      const pool = notes.filter(item => item.id !== activeNoteId);
+      if (pool.length === 0) {
+        isExpanded = !isExpanded;
+        renderCard("anim-next");
+        return;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      activeNoteId = chosen.id;
+      isExpanded = false;
+      renderCard("anim-next");
+    }
+
+    // =========================================================================
+    // 自动在已有札记里寻找关联记忆
+    // =========================================================================
+    function extractTokens(text) {
+      const cleaned = (text || "").replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, " ");
+      const words = cleaned.split(/\s+/).filter(Boolean);
+      const tokens = new Set();
+      for (const w of words) {
+        if (w.length >= 2) {
+          for (let i = 0; i < w.length - 1; i++) {
+            tokens.add(w.slice(i, i + 2));
+          }
+        }
+      }
+      return tokens;
+    }
+
+    function findRelatedMemories(newNote, existingList) {
+      const newTokens = extractTokens(`${newNote.title} ${newNote.book} ${newNote.excerpt} ${newNote.question}`);
+      const cleanNewBook = (newNote.book || "").replace(/[《》\s]/g, "");
+
+      const scored = existingList.map(old => {
+        let score = 0;
+        let reason = "";
+
+        const cleanOldBook = (old.book || "").replace(/[《》\s]/g, "");
+        if (cleanNewBook && cleanOldBook && cleanNewBook !== "随手记" && cleanNewBook === cleanOldBook) {
+          score += 6;
+          reason = "同一出处";
+        }
+
+        const oldTokens = extractTokens(`${old.title} ${old.book} ${old.excerpt} ${old.question}`);
+        let overlap = 0;
+        newTokens.forEach(tk => {
+          if (oldTokens.has(tk)) overlap++;
+        });
+        if (overlap > 0) {
+          score += overlap;
+          if (!reason) reason = "词句相通";
+        }
+
+        return { old, score, reason: reason || "旧页照应" };
+      });
+
+      return scored
+        .filter(x => x.score >= 2)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 2)
+        .map(x => ({ targetId: x.old.id, reason: x.reason }));
+    }
+
+    function attachBidirectionalLinks(newNote, links) {
+      newNote.links = links;
+      for (const lk of links) {
+        const target = notes.find(n => n.id === lk.targetId);
+        if (!target) continue;
+        if (!Array.isArray(target.links)) target.links = [];
+        const already = target.links.some(x => x.targetId === newNote.id);
+        if (!already) {
+          target.links.unshift({ targetId: newNote.id, reason: lk.reason });
+          if (target.links.length > 5) target.links.pop();
+        }
+      }
+    }
+
+    function setBidirectionalLink(idA, idB, reason) {
+      if (!idA || !idB || idA === idB) return;
+      const noteA = notes.find(n => n.id === idA);
+      const noteB = notes.find(n => n.id === idB);
+      if (!noteA || !noteB) return;
+
+      const label = (reason || "").trim() || "思想相通";
+      if (!Array.isArray(noteA.links)) noteA.links = [];
+      if (!Array.isArray(noteB.links)) noteB.links = [];
+
+      noteA.links = noteA.links.filter(l => l.targetId !== idB);
+      noteA.links.unshift({ targetId: idB, reason: label });
+
+      noteB.links = noteB.links.filter(l => l.targetId !== idA);
+      noteB.links.unshift({ targetId: idA, reason: label });
+
+      saveNotes();
+    }
+
+    function removeBidirectionalLink(idA, idB) {
+      const noteA = notes.find(n => n.id === idA);
+      const noteB = notes.find(n => n.id === idB);
+      if (noteA && Array.isArray(noteA.links)) {
+        noteA.links = noteA.links.filter(l => l.targetId !== idB);
+      }
+      if (noteB && Array.isArray(noteB.links)) {
+        noteB.links = noteB.links.filter(l => l.targetId !== idA);
+      }
+      saveNotes();
+    }
+
+    // =========================================================================
+    // 暗线思辨引擎（自动提炼标题 + 自由变奏短评，无外显标签）
+    // =========================================================================
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateLocalInsight(rawExcerpt, rawBook, customTitle = "") {
+      const cleanText = rawExcerpt.replace(/\s+/g, " ").trim();
+      const angle = pickRandom(["mind", "flow", "social", "edge", "frame"]);
+      const finalTitle = (customTitle || "").trim() || deriveTitleFromText(cleanText);
+
+      let bookTitle = rawBook.trim();
+      if (!bookTitle) {
+        const match = cleanText.match(/《([^》]{1,24})》/);
+        bookTitle = match ? `《${match[1]}》` : "随手记";
+      } else {
+        bookTitle = formatBookName(bookTitle);
+      }
+
+      const clauses = cleanText
+        .split(/[，,。！？!?；;\n]+/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 2);
+
+      const firstClause = clauses[0] || cleanText;
+      const lastClause = clauses[clauses.length - 1] || firstClause;
+      const anchor = (lastClause.length >= 4 && lastClause !== firstClause ? lastClause : firstClause)
+        .replace(/[“”"'《》]/g, "")
+        .slice(0, 18);
+
+      const questionBank = {
+        mind: [
+          `如果把“${anchor}”这件事抽离出来，心里的那阵紧绷还在吗？`,
+          `“${anchor}”落到实处时，究竟哪一步是自己在跟自己较劲？`,
+          `当念头退潮之后，“${anchor}”还剩下什么？`
+        ],
+        flow: [
+          `到了“${anchor}”这一步，硬扛和顺着走，哪边更省力？`,
+          `有些事急不来，可“${anchor}”里到底有多少是我们自己添的急？`,
+          `把“${anchor}”放长一点看，今天卡住的地方还算事吗？`
+        ],
+        social: [
+          `“${anchor}”摆在台面上是一回事，落到具体人际和利益里又是另一回事？`,
+          `看“${anchor}”不能只听怎么说，得看谁在承担代价、谁在占便宜？`,
+          `放到熟人与规则的交界处，“${anchor}”最容易在哪个环节走样？`
+        ],
+        edge: [
+          `“${anchor}”听起来挺顺耳，可真照着做，代价算清楚了吗？`,
+          `别急着点头，“${anchor}”里藏着哪句没说透的话？`,
+          `换个角度看，“${anchor}”是不是把问题说轻了？`
+        ],
+        frame: [
+          `如果把“${anchor}”留白十秒，画面里最先安静下来的会是什么？`,
+          `“${anchor}”像是一场戏的开场，还是已经快到尾声了？`,
+          `不急着下结论，就停在“${anchor}”这一下，你能听见什么？`
+        ]
+      };
+
+      const commentBank = {
+        mind: [
+          `很多时候我们以为困住自己的是处境，其实只是把“${anchor}”反复握在手里不肯松开。先看清是眼前的事，还是心里的念头在起浪。`,
+          `心一乱，看什么都像在逼自己做决定。“${anchor}”这层意思，不妨先放一放，等情绪平下来再看它原本的样子。`
+        ],
+        flow: [
+          `能动的地方尽力，动不了的地方认清分寸。围绕“${anchor}”折腾半天，有时不是办法不够，而是用力方向反了。`,
+          `人总想把每一步都踩准，可生活偏偏喜欢留出意外。“${anchor}”留给我们的，或许正是少一点执念的余地。`
+        ],
+        social: [
+          `话可以讲得很满，但实际运转起来总要看人与人之间的位置和边界。“${anchor}”放到具体场景里，往往比纸面上复杂得多。`,
+          `别把表面客套当成全部事实。顺着“${anchor}”往下摸一摸，真正起作用的规矩和利益通常藏在细节里。`
+        ],
+        edge: [
+          `顺耳的话听着舒服，但真要落地还得看经不经得起折腾。“${anchor}”要是只停留在嘴上，再漂亮也只是空转。`,
+          `有些道理听起来像解药，其实只是换了个说法劝你忍耐。对“${anchor}”多留半步，别太快被它带着走。`
+        ],
+        frame: [
+          `不急着给答案，有时候反而能看清更多东西。“${anchor}”就像镜头停在空荡荡的房间里，声音不大，但余味很长。`,
+          `生活里真正让人记住的，往往不是高潮那一下，而是前后的停顿。“${anchor}”值得单独留出来多看两眼。`
+        ]
+      };
+
+      return {
+        title: finalTitle,
+        book: bookTitle,
+        question: pickRandom(questionBank[angle]),
+        comment: pickRandom(commentBank[angle]),
+        excerpt: cleanText
+      };
+    }
+
+    async function buildNoteWithEngine(rawExcerpt, rawBook, customTitle = "") {
+      const localResult = generateLocalInsight(rawExcerpt, rawBook, customTitle);
+      const key = (apiConfig.apiKey || "").trim();
+
+      if (!key) {
+        return { data: localResult, mode: "local" };
+      }
+
+      const systemPrompt = `你是一个克制、敏锐、不套模板的私人读书札记助手。
+请根据用户贴入的一段话，顺着它的具体语境写一条札记。
+暗含的观察视角（自然融入行文，绝不出现任何门派、学科或标签字眼）：
+- 觉察人是如何被自己的念头与投射困住的；
+- 承认人力有穷、留白与顺势的分寸感；
+- 看清熟人情分与冷峻规则之间的真实边界；
+- 像慢节奏电影镜头一样捕捉停顿与反差。
+要求：每次句式、开头都要自然变化，禁止任何 AI 套话与说教，严格返回 JSON：
+{
+  "title": "4~10字精炼题名（如：风动与心动）",
+  "book": "出处或书名（无则写随手记）",
+  "question": "1句自然的追问（35字以内）",
+  "comment": "1~2句短评（90字以内）"
+}`;
+
+      const userPrompt = `出处：${rawBook || "未填"}\n内容：${rawExcerpt}`;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+      try {
+        let jsonText = "";
+        if (apiConfig.provider === "gemini") {
+          const model = (apiConfig.modelName || "").trim() || "gemini-2.5-flash";
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const response = await fetch(url, {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ parts: [{ text: userPrompt }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+          if (!response.ok) throw new Error("API status " + response.status);
+          const payload = await response.json();
+          jsonText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        } else {
+          const base = ((apiConfig.baseUrl || "").trim() || "https://api.openai.com/v1").replace(/\/+$/, "");
+          const model = (apiConfig.modelName || "").trim() || "gpt-4o-mini";
+          const response = await fetch(`${base}/chat/completions`, {
+            method: "POST",
+            signal: controller.signal,
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${key}`
+            },
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userPrompt }
+              ],
+              response_format: { type: "json_object" }
+            })
+          });
+          if (!response.ok) throw new Error("API status " + response.status);
+          const payload = await response.json();
+          jsonText = payload?.choices?.[0]?.message?.content || "";
+        }
+
+        clearTimeout(timeoutId);
+        const parsed = JSON.parse(jsonText);
+
+        if (parsed && parsed.question && parsed.comment) {
+          return {
+            mode: "api",
+            data: {
+              title: (customTitle || "").trim() || (parsed.title || "").trim() || localResult.title,
+              book: rawBook.trim() ? formatBookName(rawBook) : (parsed.book || localResult.book),
+              question: parsed.question.trim(),
+              comment: parsed.comment.trim(),
+              excerpt: rawExcerpt.trim()
+            }
+          };
+        }
+      } catch (err) {
+        clearTimeout(timeoutId);
+      }
+
+      return { data: localResult, mode: "fallback" };
+    }
+
+    // =========================================================================
+    // 科技树 / 知识脉络树布局与渲染（自底向上生长 + 自由拖拽拉线）
+    // =========================================================================
+    function computeTreeLayout() {
+      const ordered = [...notes].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      const idSet = new Set(ordered.map(n => n.id));
+
+      // 构建无向邻接表，按时间先后确定父（下层根基）-> 子（向上分叉）
+      const childrenMap = {};
+      const hasParent = new Set();
+      ordered.forEach(n => { childrenMap[n.id] = []; });
+
+      ordered.forEach(n => {
+        (n.links || []).forEach(lk => {
+          if (!idSet.has(lk.targetId) || lk.targetId === n.id) return;
+          const target = ordered.find(x => x.id === lk.targetId);
+          if (!target) return;
+          const aTime = n.createdAt || 0;
+          const bTime = target.createdAt || 0;
+          const parentId = aTime <= bTime ? n.id : target.id;
+          const childId = aTime <= bTime ? target.id : n.id;
+          if (!hasParent.has(childId) && !childrenMap[parentId].includes(childId)) {
+            childrenMap[parentId].push(childId);
+            hasParent.add(childId);
+          }
+        });
+      });
+
+      const roots = ordered.filter(n => !hasParent.has(n.id)).map(n => n.id);
+      if (roots.length === 0 && ordered.length > 0) roots.push(ordered[0].id);
+
+      // BFS 计算自底向上层级（tier 0 在最底部，向上生长）
+      const tierMap = {};
+      const queue = roots.map(id => ({ id, tier: 0 }));
+      roots.forEach(id => { tierMap[id] = 0; });
+
+      while (queue.length > 0) {
+        const { id, tier } = queue.shift();
+        (childrenMap[id] || []).forEach(cid => {
+          if (tierMap[cid] === undefined) {
+            tierMap[cid] = tier + 1;
+            queue.push({ id: cid, tier: tier + 1 });
+          }
+        });
+      }
+
+      ordered.forEach((n, idx) => {
+        if (tierMap[n.id] === undefined) tierMap[n.id] = idx % 3;
+      });
+
+      const tiers = {};
+      let maxTier = 0;
+      ordered.forEach(n => {
+        const t = tierMap[n.id];
+        if (t > maxTier) maxTier = t;
+        if (!tiers[t]) tiers[t] = [];
+        tiers[t].push(n.id);
+      });
+
+      const NODE_W = 176;
+      const NODE_H = 88;
+      const GAP_X = 36;
+      const GAP_Y = 74;
+      const PAD = 60;
+
+      let maxRowCount = 1;
+      Object.values(tiers).forEach(arr => {
+        if (arr.length > maxRowCount) maxRowCount = arr.length;
+      });
+
+      const stageW = Math.max(520, maxRowCount * (NODE_W + GAP_X) + PAD * 2);
+      const stageH = Math.max(560, (maxTier + 1) * (NODE_H + GAP_Y) + PAD * 2);
+
+      nodePositions = {};
+      Object.keys(tiers).forEach(tStr => {
+        const t = Number(tStr);
+        const rowIds = tiers[t];
+        const rowW = rowIds.length * NODE_W + (rowIds.length - 1) * GAP_X;
+        const startX = (stageW - rowW) / 2;
+        // 自底向上：tier 0 在最下方
+        const y = stageH - PAD - NODE_H - t * (NODE_H + GAP_Y);
+        rowIds.forEach((id, i) => {
+          nodePositions[id] = {
+            x: startX + i * (NODE_W + GAP_X),
+            y,
+            w: NODE_W,
+            h: NODE_H
+          };
+        });
+      });
+
+      return { stageW, stageH };
+    }
+
+    function applyTreeTransform() {
+      const stage = document.getElementById("treeStage");
+      stage.style.transform = `translate(${treeTransform.x}px, ${treeTransform.y}px) scale(${treeTransform.scale})`;
+    }
+
+    function centerTreeStage(stageW, stageH) {
+      const vp = document.getElementById("treeViewport");
+      const rect = vp.getBoundingClientRect();
+      const vpW = rect.width || 360;
+      const vpH = rect.height || 520;
+      const scale = Math.min(1, Math.max(0.68, Math.min(vpW / (stageW * 0.92), vpH / (stageH * 0.92))));
+      treeTransform = {
+        scale,
+        x: (vpW - stageW * scale) / 2,
+        y: (vpH - stageH * scale) / 2
+      };
+      applyTreeTransform();
+    }
+
+    function updateTreePreviewCard(noteId) {
+      const card = document.getElementById("treePreviewCard");
+      const item = notes.find(n => n.id === noteId);
+      if (!item) {
+        card.classList.remove("visible");
+        return;
+      }
+      const titleStr = item.title || deriveTitleFromText(item.excerpt || item.question || "");
+      document.getElementById("treePreviewBook").textContent = `${titleStr} · ${item.book || "随手记"}`;
+      document.getElementById("treePreviewQuestion").textContent = item.question;
+
+      const quoteBox = document.getElementById("treePreviewQuoteBox");
+      const excerptEl = document.getElementById("treePreviewExcerpt");
+      if (item.excerpt && item.excerpt.trim()) {
+        quoteBox.style.display = "block";
+        excerptEl.textContent = item.excerpt.trim();
+      } else {
+        quoteBox.style.display = "none";
+      }
+
+      const commentEl = document.getElementById("treePreviewComment");
+      commentEl.textContent = (item.comment || "").trim();
+
+      card.classList.add("visible");
+    }
+
+    function focusOnNode(noteId, targetScale = 1.05) {
+      const pos = nodePositions[noteId];
+      if (!pos) return;
+      const vp = document.getElementById("treeViewport");
+      const rect = vp.getBoundingClientRect();
+      const vpW = rect.width || 360;
+      const vpH = rect.height || 520;
+      treeTransform.scale = targetScale;
+      treeTransform.x = vpW / 2 - (pos.x + pos.w / 2) * targetScale;
+      treeTransform.y = vpH * 0.34 - (pos.y + pos.h / 2) * targetScale;
+      applyTreeTransform();
+    }
+
+    function getConnectedNeighborhood(centerId) {
+      const set = new Set([centerId]);
+      const center = notes.find(n => n.id === centerId);
+      if (center && Array.isArray(center.links)) {
+        center.links.forEach(l => set.add(l.targetId));
+      }
+      return set;
+    }
+
+    function renderTree(autoCenter = false) {
+      const { stageW, stageH } = computeTreeLayout();
+      const stage = document.getElementById("treeStage");
+      const svgLayer = document.getElementById("treeSvgLayer");
+      const edgesLayer = document.getElementById("treeEdgesLayer");
+      const nodesLayer = document.getElementById("treeNodesLayer");
+
+      stage.style.width = stageW + "px";
+      stage.style.height = stageH + "px";
+      svgLayer.setAttribute("width", stageW);
+      svgLayer.setAttribute("height", stageH);
+      svgLayer.innerHTML = "";
+      edgesLayer.innerHTML = "";
+      nodesLayer.innerHTML = "";
+
+      const neighborhood = treeSelectedNodeId ? getConnectedNeighborhood(treeSelectedNodeId) : null;
+      const kw = (treeSearchKeyword || "").trim().toLowerCase();
+
+      // 去重渲染所有双向枝线
+      const drawnPairs = new Set();
+      notes.forEach(n => {
+        (n.links || []).forEach(lk => {
+          const posA = nodePositions[n.id];
+          const posB = nodePositions[lk.targetId];
+          if (!posA || !posB) return;
+
+          const pairKey = [n.id, lk.targetId].sort().join("::");
+          if (drawnPairs.has(pairKey)) return;
+          drawnPairs.add(pairKey);
+
+          const lower = posA.y >= posB.y ? posA : posB;
+          const upper = posA.y >= posB.y ? posB : posA;
+
+          const x1 = lower.x + lower.w / 2;
+          const y1 = lower.y;
+          const x2 = upper.x + upper.w / 2;
+          const y2 = upper.y + upper.h;
+          const midY = (y1 + y2) / 2;
+
+          const isDirectEdge = treeSelectedNodeId && (treeSelectedNodeId === n.id || treeSelectedNodeId === lk.targetId);
+
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`);
+          path.setAttribute("class", "tree-branch-path");
+          if (isDirectEdge) {
+            path.classList.add("highlighted");
+          } else if (treeSelectedNodeId) {
+            path.classList.add("dimmed");
+          }
+
+          const openEdgeEditor = (e) => {
+            e.stopPropagation();
+            editingEdgePair = { idA: n.id, idB: lk.targetId, reason: lk.reason || "" };
+            const noteA = notes.find(x => x.id === n.id);
+            const noteB = notes.find(x => x.id === lk.targetId);
+            document.getElementById("edgePairInfo").textContent =
+              `「${noteA?.title || "札记"}」 ↔ 「${noteB?.title || "札记"}」`;
+            document.getElementById("edgeReasonEditInput").value = lk.reason || "";
+            openSheet("edgeEditSheet");
+          };
+
+          path.addEventListener("click", openEdgeEditor);
+          svgLayer.appendChild(path);
+
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "tree-edge-pill";
+          pill.style.left = ((x1 + x2) / 2) + "px";
+          pill.style.top = midY + "px";
+          pill.textContent = lk.reason || "关联";
+          if (treeSelectedNodeId && !isDirectEdge) {
+            pill.style.opacity = "0.35";
+          }
+          pill.addEventListener("click", openEdgeEditor);
+          edgesLayer.appendChild(pill);
+        });
+      });
+
+      // 渲染节点卡片（包含书摘摘要预览）
+      notes.forEach(item => {
+        const pos = nodePositions[item.id];
+        if (!pos) return;
+
+        const nodeEl = document.createElement("div");
+        nodeEl.className = "tree-node";
+        nodeEl.dataset.nodeId = item.id;
+        nodeEl.style.left = pos.x + "px";
+        nodeEl.style.top = pos.y + "px";
+
+        const haystack = `${item.title || ""} ${item.book || ""} ${item.excerpt || ""} ${item.question || ""}`.toLowerCase();
+        const matchesSearch = !kw || haystack.includes(kw);
+
+        if (treeSelectedNodeId === item.id) nodeEl.classList.add("selected");
+        if (linkModeSourceId === item.id) nodeEl.classList.add("link-source");
+        if (linkModeSourceId && linkModeSourceId !== item.id) nodeEl.classList.add("link-candidate");
+
+        if (kw && !matchesSearch) {
+          nodeEl.classList.add("dimmed");
+        } else if (!kw && neighborhood && !neighborhood.has(item.id)) {
+          nodeEl.classList.add("dimmed");
+        }
+
+        const topDiv = document.createElement("div");
+        topDiv.className = "tree-node-top";
+        topDiv.innerHTML = `<span>${item.book || "随手记"}</span><span>${(item.links || []).length}枝</span>`;
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "tree-node-title";
+        titleDiv.textContent = item.title || deriveTitleFromText(item.excerpt || item.question || "");
+
+        const subDiv = document.createElement("div");
+        subDiv.className = "tree-node-sub";
+        subDiv.textContent = item.question;
+
+        const port = document.createElement("div");
+        port.className = "node-port";
+        port.title = "按住拖向另一张卡片建立连线";
+        port.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          startDragWire(item.id, pos.x + pos.w / 2, pos.y);
+        });
+
+        nodeEl.appendChild(port);
+        nodeEl.appendChild(topDiv);
+        nodeEl.appendChild(titleDiv);
+        nodeEl.appendChild(subDiv);
+
+        if (item.excerpt && item.excerpt.trim()) {
+          const excerptMini = document.createElement("div");
+          excerptMini.className = "tree-node-excerpt-mini";
+          excerptMini.textContent = `“${item.excerpt.trim()}”`;
+          nodeEl.appendChild(excerptMini);
+        }
+
+        nodeEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (linkModeSourceId) {
+            if (linkModeSourceId === item.id) {
+              exitLinkMode();
+              return;
+            }
+            const srcId = linkModeSourceId;
+            exitLinkMode();
+            promptLinkBetween(srcId, item.id);
+            return;
+          }
+          treeSelectedNodeId = item.id;
+          activeNoteId = item.id;
+          updateTreePreviewCard(item.id);
+          renderTree(false);
+          focusOnNode(item.id, Math.max(treeTransform.scale, 0.95));
+        });
+
+        nodesLayer.appendChild(nodeEl);
+      });
+
+      if (autoCenter) {
+        centerTreeStage(stageW, stageH);
+      } else {
+        applyTreeTransform();
+      }
+    }
+
+    function exitLinkMode() {
+      linkModeSourceId = null;
+      document.getElementById("treeLinkModeBtn").classList.remove("linking-active");
+      document.getElementById("treeStatusTip").textContent = "拖动画布漫游 · 拖节点顶部绿点可自由拉线";
+      renderTree(false);
+    }
+
+    function promptLinkBetween(sourceId, targetId) {
+      const src = notes.find(n => n.id === sourceId);
+      const tgt = notes.find(n => n.id === targetId);
+      if (!src || !tgt) return;
+
+      activeNoteId = sourceId;
+      const selectEl = document.getElementById("linkTargetSelect");
+      selectEl.innerHTML = "";
+      notes.filter(n => n.id !== sourceId).forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.title || "随手记"} · ${c.book || ""}`;
+        if (c.id === targetId) opt.selected = true;
+        selectEl.appendChild(opt);
+      });
+      document.getElementById("linkReasonInput").value = "";
+      openSheet("linkSheet");
+    }
+
+    // 自由拖拽拉线（从节点顶部圆点拖向目标节点）
+    let dragWireState = null;
+
+    function startDragWire(sourceId, startX, startY) {
+      const svgLayer = document.getElementById("treeSvgLayer");
+      const tempPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      tempPath.setAttribute("class", "tree-drag-line");
+      tempPath.setAttribute("d", `M ${startX} ${startY} L ${startX} ${startY}`);
+      svgLayer.appendChild(tempPath);
+
+      dragWireState = { sourceId, startX, startY, tempPath };
+      document.getElementById("treeStatusTip").textContent = "松手到目标卡片上即可完成连线";
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (!dragWireState) return;
+      const vpRect = document.getElementById("treeViewport").getBoundingClientRect();
+      const stageX = (e.clientX - vpRect.left - treeTransform.x) / treeTransform.scale;
+      const stageY = (e.clientY - vpRect.top - treeTransform.y) / treeTransform.scale;
+      const { startX, startY, tempPath } = dragWireState;
+      const midY = (startY + stageY) / 2;
+      tempPath.setAttribute("d", `M ${startX} ${startY} C ${startX} ${midY}, ${stageX} ${midY}, ${stageX} ${stageY}`);
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (!dragWireState) return;
+      const { sourceId, tempPath } = dragWireState;
+      tempPath.remove();
+      dragWireState = null;
+      document.getElementById("treeStatusTip").textContent = "拖动画布漫游 · 拖节点顶部绿点可自由拉线";
+
+      const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest(".tree-node");
+      const targetId = hit?.dataset?.nodeId;
+      if (targetId && targetId !== sourceId) {
+        promptLinkBetween(sourceId, targetId);
+      }
+    });
+
+    // 画布拖拽平移与缩放
+    (function bindTreePanZoom() {
+      const vp = document.getElementById("treeViewport");
+      let isPanning = false;
+      let panStart = { x: 0, y: 0 };
+
+      vp.addEventListener("pointerdown", (e) => {
+        if (dragWireState) return;
+        if (e.target.closest(".tree-node") || e.target.closest(".tree-edge-pill") || e.target.closest(".tree-preview-card")) {
+          return;
+        }
+        isPanning = true;
+        panStart = { x: e.clientX - treeTransform.x, y: e.clientY - treeTransform.y };
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!isPanning) return;
+        treeTransform.x = e.clientX - panStart.x;
+        treeTransform.y = e.clientY - panStart.y;
+        applyTreeTransform();
+      });
+
+      window.addEventListener("pointerup", () => {
+        isPanning = false;
+      });
+
+      vp.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.08 : 0.92;
+        treeTransform.scale = Math.min(1.6, Math.max(0.45, treeTransform.scale * factor));
+        applyTreeTransform();
+      }, { passive: false });
+    })();
+
+    // =========================================================================
+    // 视图切换与抽屉事件绑定
+    // =========================================================================
+    function switchView(mode) {
+      currentView = mode;
+      const singleEl = document.getElementById("singleView");
+      const treeEl = document.getElementById("treeView");
+      const tabSingle = document.getElementById("tabSingleBtn");
+      const tabTree = document.getElementById("tabTreeBtn");
+
+      if (mode === "tree") {
+        singleEl.classList.add("hidden");
+        treeEl.classList.add("active");
+        tabSingle.classList.remove("active");
+        tabTree.classList.add("active");
+        treeSelectedNodeId = activeNoteId;
+        renderTree(true);
+        if (treeSelectedNodeId) updateTreePreviewCard(treeSelectedNodeId);
+      } else {
+        treeEl.classList.remove("active");
+        singleEl.classList.remove("hidden");
+        tabTree.classList.remove("active");
+        tabSingle.classList.add("active");
+        renderCard();
+      }
+    }
+
+    document.getElementById("tabSingleBtn").addEventListener("click", () => switchView("single"));
+    document.getElementById("tabTreeBtn").addEventListener("click", () => switchView("tree"));
+
+    document.getElementById("treeLinkModeBtn").addEventListener("click", () => {
+      if (linkModeSourceId) {
+        exitLinkMode();
+        return;
+      }
+      const startId = treeSelectedNodeId || activeNoteId || notes[0]?.id;
+      if (!startId) return;
+      linkModeSourceId = startId;
+      document.getElementById("treeLinkModeBtn").classList.add("linking-active");
+      document.getElementById("treeStatusTip").textContent = "请点击另一张目标卡片接上枝线";
+      renderTree(false);
+    });
+
+    document.getElementById("treeZoomInBtn").addEventListener("click", () => {
+      treeTransform.scale = Math.min(1.6, treeTransform.scale * 1.15);
+      applyTreeTransform();
+    });
+
+    document.getElementById("treeZoomOutBtn").addEventListener("click", () => {
+      treeTransform.scale = Math.max(0.45, treeTransform.scale * 0.86);
+      applyTreeTransform();
+    });
+
+    document.getElementById("treeResetViewBtn").addEventListener("click", () => {
+      treeSelectedNodeId = null;
+      treeSearchKeyword = "";
+      document.getElementById("treeSearchInput").value = "";
+      document.getElementById("treePreviewCard").classList.remove("visible");
+      renderTree(true);
+    });
+
+    // 实时搜索定位书摘原句或标题
+    document.getElementById("treeSearchInput").addEventListener("input", (e) => {
+      treeSearchKeyword = e.target.value;
+      const kw = treeSearchKeyword.trim().toLowerCase();
+      if (kw) {
+        const hit = notes.find(n =>
+          `${n.title || ""} ${n.book || ""} ${n.excerpt || ""} ${n.question || ""}`.toLowerCase().includes(kw)
+        );
+        if (hit) {
+          treeSelectedNodeId = hit.id;
+          activeNoteId = hit.id;
+          updateTreePreviewCard(hit.id);
+          renderTree(false);
+          focusOnNode(hit.id, Math.max(treeTransform.scale, 0.96));
+          return;
+        }
+      }
+      renderTree(false);
+    });
+
+    // 智能扫描并发现全库潜在关联枝线
+    document.getElementById("treeAutoDiscoverBtn").addEventListener("click", () => {
+      let newBranchCount = 0;
+      for (let i = 0; i < notes.length; i++) {
+        const curr = notes[i];
+        const others = notes.filter((_, idx) => idx !== i);
+        const candidates = findRelatedMemories(curr, others);
+        for (const cand of candidates) {
+          const already = (curr.links || []).some(l => l.targetId === cand.targetId);
+          if (!already) {
+            setBidirectionalLink(curr.id, cand.targetId, cand.reason);
+            newBranchCount++;
+          }
+        }
+      }
+      if (newBranchCount > 0) {
+        renderTree(true);
+        showToast(`智能发现并接通了 ${newBranchCount} 条关联枝线`);
+      } else {
+        showToast("当前所有相通的书摘都已接通枝线");
+      }
+    });
+
+    document.getElementById("treePreviewFocusBtn").addEventListener("click", () => {
+      if (!treeSelectedNodeId) return;
+      focusOnNode(treeSelectedNodeId, 1.12);
+      showToast("已聚焦当前节点与直连枝干");
+    });
+
+    document.getElementById("closeTreePreviewBtn").addEventListener("click", () => {
+      document.getElementById("treePreviewCard").classList.remove("visible");
+      treeSelectedNodeId = null;
+      renderTree(false);
+    });
+
+    document.getElementById("treePreviewOpenBtn").addEventListener("click", () => {
+      if (treeSelectedNodeId) jumpToNote(treeSelectedNodeId);
+    });
+
+    document.getElementById("treePreviewLinkBtn").addEventListener("click", () => {
+      if (!treeSelectedNodeId) return;
+      linkModeSourceId = treeSelectedNodeId;
+      document.getElementById("treeLinkModeBtn").classList.add("linking-active");
+      document.getElementById("treeStatusTip").textContent = "请点击另一张目标卡片接上枝线";
+      renderTree(false);
+    });
+
+    const sheetMask = document.getElementById("sheetMask");
+
+    function openSheet(sheetId) {
+      closeAllSheets();
+      sheetMask.classList.add("visible");
+      const el = document.getElementById(sheetId);
+      if (el) el.classList.add("visible");
+    }
+
+    function closeAllSheets() {
+      sheetMask.classList.remove("visible");
+      document.querySelectorAll(".bottom-sheet").forEach(s => s.classList.remove("visible"));
+    }
+
+    sheetMask.addEventListener("click", closeAllSheets);
+    document.querySelectorAll("[data-close-sheet]").forEach(btn => {
+      btn.addEventListener("click", closeAllSheets);
+    });
+
+    document.getElementById("cardBodyArea").addEventListener("click", () => {
+      if (notes.length === 0) return;
+      isExpanded = !isExpanded;
+      renderCard();
+    });
+
+    document.getElementById("toggleExpandBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (notes.length === 0) return;
+      isExpanded = !isExpanded;
+      renderCard();
+    });
+
+    document.getElementById("linkCardBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!activeNoteId) return;
+      const candidates = notes.filter(n => n.id !== activeNoteId);
+      if (candidates.length === 0) {
+        showToast("还没有其他札记可以关联");
+        return;
+      }
+      const selectEl = document.getElementById("linkTargetSelect");
+      selectEl.innerHTML = "";
+      candidates.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.title || "随手记"} · ${c.book || ""}`;
+        selectEl.appendChild(opt);
+      });
+      document.getElementById("linkReasonInput").value = "";
+      openSheet("linkSheet");
+    });
+
+    document.getElementById("confirmLinkBtn").addEventListener("click", () => {
+      const targetId = document.getElementById("linkTargetSelect").value;
+      const reason = document.getElementById("linkReasonInput").value.trim() || "思想相通";
+      if (!activeNoteId || !targetId) return;
+
+      setBidirectionalLink(activeNoteId, targetId, reason);
+      closeAllSheets();
+      isExpanded = true;
+      renderCard();
+      if (currentView === "tree") renderTree(false);
+      showToast("已接上这条枝线");
+    });
+
+    document.getElementById("saveEdgeReasonBtn").addEventListener("click", () => {
+      if (!editingEdgePair) return;
+      const newReason = document.getElementById("edgeReasonEditInput").value.trim() || "思想相通";
+      setBidirectionalLink(editingEdgePair.idA, editingEdgePair.idB, newReason);
+      editingEdgePair = null;
+      closeAllSheets();
+      if (currentView === "tree") renderTree(false);
+      renderCard();
+      showToast("已更新枝线说明");
+    });
+
+    document.getElementById("disconnectEdgeBtn").addEventListener("click", () => {
+      if (!editingEdgePair) return;
+      removeBidirectionalLink(editingEdgePair.idA, editingEdgePair.idB);
+      editingEdgePair = null;
+      closeAllSheets();
+      if (currentView === "tree") renderTree(false);
+      renderCard();
+      showToast("已断开这条连线");
+    });
+
+    document.getElementById("deleteCardBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!activeNoteId) return;
+      const idx = notes.findIndex(n => n.id === activeNoteId);
+      if (idx === -1) return;
+
+      const [removed] = notes.splice(idx, 1);
+      lastDeletedRecord = { note: removed, index: idx };
+      saveNotes();
+
+      if (notes.length > 0) {
+        activeNoteId = notes[Math.min(idx, notes.length - 1)].id;
+      } else {
+        activeNoteId = null;
+      }
+      isExpanded = false;
+      renderCard("anim-next");
+      showToast("已翻去这一页", true);
+    });
+
+    document.getElementById("prevCardBtn").addEventListener("click", () => stepCard(-1));
+    document.getElementById("nextCardBtn").addEventListener("click", () => stepCard(1));
+    document.getElementById("roamCardBtn").addEventListener("click", roamRandomCard);
+
+    document.getElementById("openAddBtn").addEventListener("click", () => {
+      openSheet("addSheet");
+      setTimeout(() => document.getElementById("inputExcerpt").focus(), 180);
+    });
+
+    document.getElementById("addNoteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const excerpt = document.getElementById("inputExcerpt").value.trim();
+      const customTitle = document.getElementById("inputTitle").value.trim();
+      const book = document.getElementById("inputBook").value.trim();
+      if (!excerpt) return;
+
+      const submitBtn = document.getElementById("submitNoteBtn");
+      const origLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = apiConfig.apiKey ? "正在撰写短评..." : "正在收进札记...";
+
+      try {
+        const result = await buildNoteWithEngine(excerpt, book, customTitle);
+        const created = {
+          id: "note-" + Date.now(),
+          ...result.data,
+          links: [],
+          createdAt: Date.now()
+        };
+
+        const foundLinks = findRelatedMemories(created, notes);
+        attachBidirectionalLinks(created, foundLinks);
+
+        notes.unshift(created);
+        saveNotes();
+        e.target.reset();
+        closeAllSheets();
+
+        activeNoteId = created.id;
+        isExpanded = false;
+        renderCard("anim-next");
+        if (currentView === "tree") renderTree(true);
+
+        if (foundLinks.length > 0) {
+          showToast(`已收进札记，并长出 ${foundLinks.length} 条关联枝线`);
+        } else {
+          showToast("已收进札记");
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
+      }
+    });
+
+    document.getElementById("openApiBtn").addEventListener("click", () => {
+      document.getElementById("cfgProvider").value = apiConfig.provider || "gemini";
+      document.getElementById("cfgBaseUrl").value = apiConfig.baseUrl || "";
+      document.getElementById("cfgModelName").value = apiConfig.modelName || "";
+      document.getElementById("cfgApiKey").value = apiConfig.apiKey || "";
+      document.getElementById("cfgUrlGroup").style.display = apiConfig.provider === "openai" ? "block" : "none";
+      openSheet("apiSheet");
+    });
+
+    document.getElementById("cfgProvider").addEventListener("change", (e) => {
+      document.getElementById("cfgUrlGroup").style.display = e.target.value === "openai" ? "block" : "none";
+    });
+
+    document.getElementById("apiConfigForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      apiConfig.provider = document.getElementById("cfgProvider").value;
+      apiConfig.baseUrl = document.getElementById("cfgBaseUrl").value.trim();
+      apiConfig.modelName = document.getElementById("cfgModelName").value.trim();
+      apiConfig.apiKey = document.getElementById("cfgApiKey").value.trim();
+      saveApiConfig();
+      closeAllSheets();
+      showToast(apiConfig.apiKey ? "接口已保存" : "已切回本地引擎");
+    });
+
+    document.getElementById("clearApiBtn").addEventListener("click", () => {
+      apiConfig = { provider: "gemini", baseUrl: "", modelName: "", apiKey: "" };
+      saveApiConfig();
+      document.getElementById("cfgBaseUrl").value = "";
+      document.getElementById("cfgModelName").value = "";
+      document.getElementById("cfgApiKey").value = "";
+      showToast("已清空接口密钥");
+    });
+
+    document.getElementById("exportNotesBtn").addEventListener("click", () => {
+      const payload = { version: 3, exportedAt: new Date().toISOString(), notes };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `一页札记备份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("importNotesBtn").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const list = Array.isArray(data.notes) ? data.notes : [];
+          const existingIds = new Set(notes.map(n => n.id));
+          let added = 0;
+          for (const item of list) {
+            if (item && item.question && !existingIds.has(item.id)) {
+              notes.push({
+                ...item,
+                title: item.title || deriveTitleFromText(item.excerpt || item.question),
+                links: Array.isArray(item.links) ? item.links : []
+              });
+              existingIds.add(item.id);
+              added++;
+            }
+          }
+          saveNotes();
+          renderCard();
+          if (currentView === "tree") renderTree(true);
+          showToast(`已合并 ${added} 页札记`);
+        } catch (err) {
+          showToast("备份文件格式不对");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("resetSeedsBtn").addEventListener("click", () => {
+      notes = JSON.parse(JSON.stringify(INITIAL_NOTES));
+      saveNotes();
+      closeAllSheets();
+      activeNoteId = notes[0].id;
+      isExpanded = false;
+      renderCard("anim-next");
+      if (currentView === "tree") renderTree(true);
+      showToast("已恢复初始 10 页示范札记");
+    });
+
+    // 卡片左右滑动翻页
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const paperCard = document.getElementById("paperCard");
+
+    paperCard.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    paperCard.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+        if (dx < 0) stepCard(1);
+        else stepCard(-1);
+      }
+    }, { passive: true });
+
+    // 启动
+    initStorage();
+    updateApiIndicators();
+    renderCard();
+  </script>
+</body>
+</html>
